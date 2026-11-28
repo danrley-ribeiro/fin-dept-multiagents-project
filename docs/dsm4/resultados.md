@@ -588,6 +588,11 @@ resposta).
     primeira versão está no histórico do git. Para tirar o bloco do exploratório, as suas oito
     conclusões foram pré-registradas ({doc}`experimento-bloco-e`) e replicadas com as seeds 31 a 60;
     as oito se confirmaram (seção "Replicação confirmatória").
+15. **Janela do tempo de parede do bloco E padronizada depois do pré-registro do bloco E** (28/11/2026,
+    revisão do PR #10). Nos dois braços, a medição passou a começar depois de preparar os dados e a
+    terminar antes de coletar as métricas; o exploratório e a replicação foram medidos de novo, nas
+    mesmas seeds. Os critérios e as seeds não mudaram, os `execucoes.csv` ficaram idênticos e as oito
+    decisões do verificador também. O pré-registro (`experimento-bloco-e.md`) fica como foi publicado.
 
 ## Ameaças à validade
 

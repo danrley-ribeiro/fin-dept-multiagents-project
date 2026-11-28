@@ -14,7 +14,7 @@ date: "dezembro de 2026"
 - Pergunta da DSM4: **com as mesmas funções, agentes valem a pena?**
 
 ::: notes
-Danrley. Contexto em 45 segundos. A condição de rejeição da DSM1 continua valendo: se um controlador central com as mesmas regras fizer o mesmo com menos custo, o paradigma não se justifica pelo resultado.
+Jiliard (Parte 1). Contexto em 45 segundos. A condição de rejeição da DSM1 continua valendo: se um controlador central com as mesmas regras fizer o mesmo com menos custo, o paradigma não se justifica pelo resultado.
 :::
 
 # Arquitetura final
@@ -30,7 +30,7 @@ Danrley. Contexto em 45 segundos. A condição de rejeição da DSM1 continua va
 | Fontes | gateway MCP com allowlist; conectores (ERP simulado, planilhas, REST, MCP) |
 
 ::: notes
-Danrley. Uma frase por camada. Quem calcula não aprova, quem julga conformidade pode vetar, e a decisão humana tem dono. BDI: AG-ORC e AG-CIN sempre; AG-RES, AG-CUS e AG-REL só no nível local (ADR-010).
+Jiliard. Uma frase por camada. Quem calcula não aprova, quem julga conformidade pode vetar, e a decisão humana tem dono. BDI: AG-ORC e AG-CIN sempre; AG-RES, AG-CUS e AG-REL só no nível local (ADR-010).
 :::
 
 # Mapa do código
@@ -102,7 +102,7 @@ Danrley. Os dois primeiros itens vieram da correção simulada desta entrega: co
 - `baseline_eq.executar`: um controlador com as mesmas regras, veto, correção e aprovação
 
 ::: notes
-Jiliard (hipótese e negociação) e Danrley (workflow equivalente). O AG-REL BDI não se justificou e está escrito no ADR-010.
+Jiliard, Parte 3: hipótese e negociação (o workflow equivalente fica com o Danrley, na Parte 4). O AG-REL BDI não se justificou e está escrito no ADR-010.
 :::
 
 # Testes: organização e rastreabilidade
@@ -128,7 +128,7 @@ Jiliard. Os números exatos estão no relatório, gerados pela própria suíte.
 - **Do ZIP:** sem Git e sem `textual`/`anthropic`, nenhuma falha; os pulados têm motivo
 
 ::: notes
-Danrley mostra os testes da POL-06 rodando; Jiliard mostra a suíte inteira e a execução a partir do ZIP.
+Jiliard: testes negativos, a suíte inteira e a execução a partir do ZIP (os testes da POL-06 o Danrley já rodou na Parte 2).
 :::
 
 # Demonstração
@@ -157,7 +157,7 @@ Seguir o roteiro: cada comando com o filtro indicado, para a tela mostrar só as
 - `execucoes.csv` idêntico byte a byte numa segunda execução
 
 ::: notes
-Jiliard. Responde às duas críticas da DSM3: funções diferentes e variância zero.
+Danrley (Parte 4). Responde às duas críticas da DSM3: funções diferentes e variância zero.
 :::
 
 # Resultados: qualidade e robustez
@@ -204,7 +204,7 @@ Danrley. A latência entre os braços é modelada, não medida.
 | 12 → 400 lançamentos: só tempo de parede | 0,008 → 0,020 s | 0,001 → 0,002 s |
 
 ::: notes
-Jiliard. Exploratório nas seeds 1 a 30, acrescentado depois do feedback da DSM3 (desvio declarado). As oito conclusões viraram hipóteses pré-registradas antes de rodar seeds novas e se confirmaram na replicação com as seeds 31 a 60. As métricas variam entre seeds. Com os mesmos mecanismos nos dois braços (memória da POL-06 e recusa de mês já atendido no workflow), o resultado é igual seed a seed; o que sobra é o paralelismo, que um controlador com vários atendentes também teria, e o custo em mensagens. O tempo lógico não depende do volume; o custo aparece no tempo de parede, que é de uma máquina.
+Danrley. Exploratório nas seeds 1 a 30, acrescentado depois do feedback da DSM3 (desvio declarado). As oito conclusões viraram hipóteses pré-registradas antes de rodar seeds novas e se confirmaram na replicação com as seeds 31 a 60. As métricas variam entre seeds. Com os mesmos mecanismos nos dois braços (memória da POL-06 e recusa de mês já atendido no workflow), o resultado é igual seed a seed; o que sobra é o paralelismo, que um controlador com vários atendentes também teria, e o custo em mensagens. O tempo lógico não depende do volume; o custo aparece no tempo de parede, que é de uma máquina.
 :::
 
 # Três rodadas do experimento
@@ -216,7 +216,7 @@ Jiliard. Exploratório nas seeds 1 a 30, acrescentado depois do feedback da DSM3
 | sem resposta, 6.480 execuções | 807 | 0 | 0 |
 
 ::: notes
-Jiliard. A primeira revelou "resposta perdida vira silêncio"; a segunda veio depois da correção do barramento; a terceira, depois da correção simulada. Correções feitas depois de ver resultados: nenhuma rodada posterior à primeira é confirmatória. A versão 1.1.0 repetiu o experimento inteiro, com as mesmas métricas em todas as linhas.
+Danrley. A primeira revelou "resposta perdida vira silêncio"; a segunda veio depois da correção do barramento; a terceira, depois da correção simulada. Correções feitas depois de ver resultados: nenhuma rodada posterior à primeira é confirmatória. A versão 1.1.0 repetiu o experimento inteiro, com as mesmas métricas em todas as linhas.
 :::
 
 # Revisão final: o feedback da DSM3
@@ -241,7 +241,7 @@ Danrley. Cada item tem teste. O waiver é gravado antes de a decisão chegar ao 
 - Cognição local sem ganho; nenhum LLM real avaliado; dados sintéticos, uma máquina, só loopback
 
 ::: notes
-Jiliard. A lista completa está em docs/dsm4/limitacoes.md, sem suavizar.
+Danrley. A lista completa está em docs/dsm4/limitacoes.md, sem suavizar.
 :::
 
 # Lições
@@ -253,5 +253,5 @@ Jiliard. A lista completa está em docs/dsm4/limitacoes.md, sem suavizar.
 - Pré-registro, testes modelados e números gerados das fontes tornam o relato verificável
 
 ::: notes
-Danrley e Jiliard, uma frase cada. Com funções iguais, empata em qualidade e perde em custo e robustez; o que ganha não é número, é desenho.
+Danrley, fechando em nome dos dois. Com funções iguais, empata em qualidade e perde em custo e robustez; o que ganha não é número, é desenho.
 :::

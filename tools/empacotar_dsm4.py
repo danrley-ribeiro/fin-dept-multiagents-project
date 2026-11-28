@@ -5,7 +5,7 @@ Estrutura do zip:
       README.md, USO_DE_IA.md        da pasta entregas/dsm4/
       documentacao/                  relatório técnico (PDF e fontes LaTeX, números gerados, figuras)
       diagramas/, modelos-editaveis/ PNG e fontes Mermaid
-      apresentacao/                  slides.md, roteiro.md, DSM4-apresentacao.pptx (e o tema)
+      apresentacao/                  DSM4-apresentacao.pptx, slides.md, roteiro*.md e o gerador (deck/)
       codigo/                        código-fonte, configurações, testes, modelos, documentação e resultados
 
 Só entram arquivos versionados ou não ignorados pelo git (sem .venv, node_modules, dist, build, saidas), e

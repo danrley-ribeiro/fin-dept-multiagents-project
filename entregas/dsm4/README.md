@@ -54,7 +54,7 @@ estão no relatório e em
 | `USO_DE_IA.md` | uso de IA no desenvolvimento desta etapa |
 | `documentacao/relatorio.pdf` | **relatório técnico** (fontes: `relatorio.tex`, `referencias.bib`, `numeros.tex` e `rastreabilidade.tex` gerados, `figuras/`) |
 | `diagramas/`, `modelos-editaveis/` | diagramas em PNG e as fontes Mermaid (`.mmd`): arquitetura final, desenho do experimento, ciclo BDI dos especialistas, correção da mensagem perdida, as seis FSMs, Approval Gate, waiver concorrente, decisão atestada, login, hipóteses, validação do barramento |
-| `apresentacao/` | `slides.md`, `roteiro.md` (falas, tempos e comandos da demonstração) e `DSM4-apresentacao.pptx` |
+| `apresentacao/` | `DSM4-apresentacao.pptx` (26 slides) e `slides.md` (versão em texto), gerados por `deck/gerar.mjs`; `roteiro.md` (índice do vídeo) e um roteiro por parte, com a fala exata e o que mostrar na tela (`roteiro-parte1-jiliard.md` a `roteiro-parte4-danrley.md`) |
 | `codigo/` | código-fonte e configurações (`src/`, `models/`, `web/`, `tools/`, `docker/`, `Dockerfile`, `compose.yaml`, `pyproject.toml`, `requirements*`, `.env.example`, `Makefile`, `iniciar.*`), testes (`tests/`, `web/e2e/`), documentação (`docs/`, incluindo os dados e resultados do experimento em `docs/dsm4/resultados/`), `README.md` e `CHANGELOG.md` da raiz |
 
 ## Como executar do zero

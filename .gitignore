@@ -46,6 +46,7 @@ docs/_build/
 
 # --- Dashboard web e saídas geradas ---
 web/node_modules/
+entregas/dsm4/apresentacao/deck/node_modules/
 web/dist/
 saidas/
 

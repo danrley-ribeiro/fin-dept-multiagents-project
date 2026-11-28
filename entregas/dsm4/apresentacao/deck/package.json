@@ -1,0 +1,8 @@
+{
+  "name": "dsm4-deck",
+  "private": true,
+  "type": "module",
+  "description": "Gera DSM4-apresentacao.pptx e slides.md a partir de gerar.mjs",
+  "scripts": { "gerar": "node gerar.mjs" },
+  "dependencies": { "pptxgenjs": "3.12.0" }
+}

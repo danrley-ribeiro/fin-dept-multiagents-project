@@ -122,7 +122,7 @@ pdf-dsm4: $(DSM4_FIGS)
 
 # slides.md -> DSM4-apresentacao.pptx com o tema do deck da DSM2 (pandoc)
 apresentacao-dsm4:
-	$(PYTHON) entregas/dsm4/apresentacao/tema.py && cd entregas/dsm4/apresentacao && pandoc slides.md -o DSM4-apresentacao.pptx --reference-doc=tema-referencia.pptx
+	cd entregas/dsm4/apresentacao/deck && npm install --no-audit --no-fund && node gerar.mjs
 
 entrega-dsm4:
 	$(PYTHON) tools/empacotar_dsm4.py

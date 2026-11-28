@@ -85,7 +85,7 @@ python -m sphinx -W --keep-going -b html docs docs/_build/html # make docs; sem 
 ```bash
 python tools/relatorio_numeros.py --suite   # números do relatório (roda a suíte: cerca de 6 minutos; sem --suite, cerca de 20 s)
 make pdf-dsm4                               # figuras SVG -> PDF (rsvg-convert) e latexmk: entregas/dsm4/documentacao/relatorio.pdf (cerca de 30 s)
-make apresentacao-dsm4                      # slides.md -> DSM4-apresentacao.pptx com o tema da DSM2 (pandoc, segundos)
+make apresentacao-dsm4                      # deck/gerar.mjs -> DSM4-apresentacao.pptx e slides.md (Node, segundos)
 (cd web && node ../tools/diagramas.mjs ../entregas/dsm4)   # PNG dos .mmd da entrega (Playwright e mermaid do web/node_modules)
 make entrega-dsm4                           # entregas/dsm4/DSM4-entrega.zip (segundos)
 ```

@@ -310,3 +310,12 @@ Usamos assistência de IA para revisar o PR e corrigir a separação entre o cad
 aprovador simulado do bloco D, a validação do vínculo com o ERP e os controles de reinício do dashboard.
 No bloco E, padronizamos a janela de tempo de parede e repetimos a medição com as mesmas sementes.
 Essa alteração metodológica é posterior ao pré-registro e está descrita nos resultados.
+
+### Vídeo e apresentação final (28 e 29/11/2026)
+
+O Claude avaliou a gravação do Danrley pela legenda embutida e por quadros extraídos com o `ffmpeg`, cortou dois
+trechos (uma afirmação sobre a cognição BDI contrária aos resultados e uma frase incompleta sobre LLMs) e separou as
+Partes 2 e 4. O que ficou de fora passou para as partes do Jiliard. Os slides ganharam o código real, a saída real das
+demos de terminal e vídeos das demos 6 e 7 gravados pelo Playwright. Ao gravar a demo 7, apareceu um defeito real do
+dashboard: com os dois tickets abertos, a janela de decisão seguia oferecendo o waiver que a POL-06 já tinha negado (o
+servidor recusava de novo). Foi corrigido no reducer, com teste de unidade e um roteiro Playwright do caso.

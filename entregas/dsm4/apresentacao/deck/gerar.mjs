@@ -2,13 +2,15 @@
 // Os slides são curtos, em formato de pitch; o conteúdo completo de cada um fica nas notas do apresentador e no
 // slides.md, para nada se perder. Uso: cd entregas/dsm4/apresentacao/deck && npm install && npm run gerar
 import pptxgen from "pptxgenjs";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const APRESENTACAO = join(AQUI, "..");
 const DIAGRAMAS = join(APRESENTACAO, "..", "diagramas");
+const TERMINAL = join(AQUI, "terminal");
+const MIDIA = join(APRESENTACAO, "midia");
 
 // ---- identidade visual -------------------------------------------------------------------------
 const C = {
@@ -19,7 +21,8 @@ const PARTES = {
   1: { cor: C.teal, nome: "Arquitetura e comunicação segura", quem: "Jiliard" },
   2: { cor: C.ambar, nome: "Approval Gate, memória e acesso", quem: "Danrley" },
   3: { cor: C.indigo, nome: "Agentes, testes e demonstrações", quem: "Jiliard" },
-  4: { cor: C.coral, nome: "Linha de base, experimento e fechamento", quem: "Danrley" },
+  4: { cor: C.coral, nome: "Linha de base e experimento", quem: "Danrley" },
+  5: { cor: C.verde, nome: "Encerramento: o que os números respondem", quem: "Jiliard" },
 };
 const FONTE = "Calibri";
 const MONO = "Consolas";
@@ -85,6 +88,41 @@ function fluxo(s, etapas, { y, cor, h = 1.25, tamanho = 14 }) {
   });
 }
 
+// painel de código: trecho real do arquivo, com o cabeçalho "arquivo · função (l. N)"
+function codigo(s, { x, y, w, h, cabecalho, linhas, tamanho = 13 }) {
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: "0F172A" }, line: { color: "0F172A" } });
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 0.42, fill: { color: "1E293B" }, line: { color: "1E293B" } });
+  texto(s, cabecalho, { x: x + 0.2, y, w: w - 0.4, h: 0.42, fontSize: 12, color: "94A3B8", fontFace: MONO, valign: "middle" });
+  const runs = linhas.map((l, i) => ({ text: l || " ", options: { color: /^\s*(#|\/\/)|^\s*…/.test(l) ? "64748B"
+    : /_rejeitar|return f?"|raise|MOTIVO|POL-|NORM-/.test(l) ? "FCA5A5" : "E2E8F0", breakLine: i < linhas.length - 1 } }));
+  texto(s, runs, { x: x + 0.25, y: y + 0.55, w: w - 0.45, h: h - 0.65, fontSize: tamanho, fontFace: MONO, valign: "top",
+    lineSpacingMultiple: 1.05 });
+}
+
+// painel de terminal: o comando e a saída real capturada (deck/terminal/*.txt)
+function terminal(s, { x, y, w, h, comando, arquivo, tamanho = 12, maximo = 118, linhas }) {
+  const saida = (linhas ?? readFileSync(join(TERMINAL, arquivo), "utf-8").split(/\r?\n/).filter(Boolean))
+    .map((l) => (l.length > maximo ? l.slice(0, maximo - 1) + "…" : l));
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: "0B1120" }, line: { color: "0B1120" } });
+  ["EF4444", "F59E0B", "22C55E"].forEach((cor, i) => s.addShape(pres.shapes.OVAL, { x: x + 0.2 + i * 0.25, y: y + 0.15,
+    w: 0.14, h: 0.14, fill: { color: cor }, line: { color: cor } }));
+  const cor = (l) => /REJEITADA|FAILED|failure|BLOQUEADO|expirado|MCP INDISPONIVEL/.test(l) ? "FCA5A5"
+    : /PASSED|passed|confirmada|ATAQUES|accept-proposal|refutada/.test(l) ? "86EFAC" : "CBD5E1";
+  const runs = [{ text: "$ " + comando, options: { color: "FDE68A", breakLine: true } },
+    ...saida.map((l, i) => ({ text: l, options: { color: cor(l), breakLine: i < saida.length - 1 } }))];
+  texto(s, runs, { x: x + 0.25, y: y + 0.45, w: w - 0.45, h: h - 0.55, fontSize: tamanho, fontFace: MONO, valign: "top",
+    lineSpacingMultiple: 1.1 });
+}
+
+// vídeo da demonstração gravado do dashboard (midia/*.mp4), com a capa extraída do próprio vídeo
+function video(s, { nome, x, y, w, h }) {
+  const caminho = join(MIDIA, `${nome}.mp4`), capa = join(MIDIA, `${nome}.png`);
+  if (!existsSync(caminho)) throw new Error(`vídeo ausente: ${caminho} (rode deck/videos_demos.sh)`);
+  s.addShape(pres.shapes.RECTANGLE, { x: x - 0.04, y: y - 0.04, w: w + 0.08, h: h + 0.08, fill: { color: C.linha },
+    line: { color: "CBD5E1", width: 1 } });
+  s.addMedia({ type: "video", path: caminho, x, y, w, h, ...(existsSync(capa) ? { cover: "data:image/png;base64," + readFileSync(capa).toString("base64") } : {}) });
+}
+
 function divisor(parte, temas, mdTexto) {
   const p = PARTES[parte];
   const s = novo({ titulo: `Parte ${parte} — ${p.nome}`, parte, escuro: true, mdTexto,
@@ -103,10 +141,10 @@ function divisor(parte, temas, mdTexto) {
   const s = novo({ titulo: null, escuro: true,
     mdTexto: "DSM4 — Sistema Multiagente de Controladoria. Entrega final: o código, os testes, as demonstrações e o " +
       "experimento. Danrley Moreira Ribeiro · Jiliard Mai Peifer — INE5628 Sistemas Multiagentes · UFSC · dezembro de 2026.\n\n" +
-      "Quatro partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); " +
-      "3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base, experimento e fechamento (Danrley).",
-    notas: "Jiliard. Apresenta os dois autores e as quatro partes do vídeo: o código e os testes primeiro, depois as " +
-      "demonstrações e o experimento." });
+      "Cinco partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); " +
+      "3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base e experimento (Danrley); 5. Encerramento (Jiliard).",
+    notas: "Jiliard. Apresenta os dois autores e as partes do vídeo: o código e os testes primeiro, com as " +
+      "demonstrações, depois o experimento e o encerramento." });
   texto(s, "INE5628 · SISTEMAS MULTIAGENTES · UFSC", { x: M, y: 0.7, w: 9, h: 0.4, fontSize: 14, bold: true,
     color: C.teal, charSpacing: 2 });
   texto(s, "Sistema Multiagente\nde Controladoria", { x: M, y: 1.3, w: 8, h: 2.0, fontSize: 48, bold: true,
@@ -116,13 +154,13 @@ function divisor(parte, temas, mdTexto) {
   texto(s, "Danrley Moreira Ribeiro  ·  Jiliard Mai Peifer", { x: M, y: 4.05, w: 8, h: 0.45, fontSize: 18, bold: true,
     color: C.branco });
   texto(s, "dezembro de 2026", { x: M, y: 4.5, w: 8, h: 0.4, fontSize: 14, color: "9AA3B5" });
-  [1, 2, 3, 4].forEach((n, i) => {
-    const p = PARTES[n], y = 1.35 + i * 1.18;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 9.1, y, w: 3.65, h: 1.0, rectRadius: 0.08, fill: { color: "1E2E52" },
+  [1, 2, 3, 4, 5].forEach((n, i) => {
+    const p = PARTES[n], y = 0.95 + i * 1.08;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 9.1, y, w: 3.65, h: 0.92, rectRadius: 0.08, fill: { color: "1E2E52" },
       line: { color: p.cor, width: 1.5 } });
-    texto(s, String(n), { x: 9.25, y: y + 0.18, w: 0.6, h: 0.6, fontSize: 28, bold: true, color: p.cor });
-    texto(s, p.nome, { x: 9.85, y: y + 0.12, w: 2.8, h: 0.5, fontSize: 13, bold: true, color: C.branco });
-    texto(s, p.quem, { x: 9.85, y: y + 0.58, w: 2.8, h: 0.3, fontSize: 12, color: p.cor });
+    texto(s, String(n), { x: 9.25, y: y + 0.16, w: 0.6, h: 0.6, fontSize: 26, bold: true, color: p.cor });
+    texto(s, p.nome, { x: 9.85, y: y + 0.08, w: 2.8, h: 0.5, fontSize: 12, bold: true, color: C.branco });
+    texto(s, p.quem, { x: 9.85, y: y + 0.56, w: 2.8, h: 0.3, fontSize: 12, color: p.cor });
   });
 }
 
@@ -239,11 +277,12 @@ divisor(1, "o problema · a arquitetura · o mapa do código · protocolos como 
       "testes negativos." });
   s.addImage({ path: join(DIAGRAMAS, "fsm_prot_apr.png"), x: M, y: 1.65, w: 5.6, h: 5.05 });
   texto(s, "PROT-APR · o Approval Gate", { x: 6.8, y: 1.75, w: 5.9, h: 0.5, fontSize: 18, bold: true, color: C.teal });
-  [["A FSM é dado", "models/protocols.yaml define estados, transições e quem emite cada performativo; core/fsm.py só carrega e confere"],
-   ["Nenhum if por protocolo", "o barramento confere a transição antes de mudar o estado da conversa"],
-   ["Inválido vira teste", "execute em PENDENTE, approve depois de decidido: transições recusadas e testadas"]]
-    .forEach(([t, c], i) => cartao(s, { x: 6.8, y: 2.4 + i * 1.45, w: 5.93, h: 1.3, titulo: t, corpo: c, cor: C.teal,
-      tamanho: 14 }));
+  codigo(s, { x: 6.8, y: 2.35, w: 5.93, h: 4.35, cabecalho: "models/protocols.yaml · PROT-APR (l. 174)", tamanho: 12,
+    linhas: ["transicoes:", "  - [PROPOSTA, require_approval, PENDENTE]", "  - [PENDENTE, approve, APROVADA]",
+      "  - [PENDENTE, reject, REJEITADA]", "  - [PENDENTE, timeout, EXPIRADA]", "invalidas:",
+      "  - [PENDENTE, execute, \"execução sem aprovação humana\"]", "  - [APROVADA, approve, \"aprovação duplicada\"]",
+      "  - [EXPIRADA, approve, \"aprovação após o prazo\"]", "emissores:", "  propose-action: [ROLE-ORQ]",
+      "  approve: [ROLE-APR]", "  reject: [ROLE-APR]"] });
 }
 
 {
@@ -269,6 +308,47 @@ divisor(1, "o problema · a arquitetura · o mapa do código · protocolos como 
   numeroGrande(s, { x: M, y: 4.75, w: 3.6, valor: "14", rotulo: "ataques ao barramento", cor: C.navy });
   numeroGrande(s, { x: M + 3.9, y: 4.75, w: 3.6, valor: "15", rotulo: "ataques à decisão por pessoa", cor: C.navy });
   numeroGrande(s, { x: M + 7.8, y: 4.75, w: 4.3, valor: "0 aceitos", rotulo: "todos recusados e registrados", cor: C.teal });
+}
+
+{
+  const s = novo({ titulo: "O código: Bus.send recusa na primeira etapa que falha", parte: 1,
+    mdTexto: "Trecho de `src/fin_mas/core/bus.py`, `Bus.send` (l. 171): envelope, autenticação, papel, conversa e, por " +
+      "último, a política; cada recusa passa por `_rejeitar`, que grava `rejected` com a etapa e interrompe o envio.",
+    notas: "Jiliard. Cada if é uma etapa da cadeia. Toda recusa passa pelo _rejeitar, que grava o registro rejected com " +
+      "a etapa no trace e lança a exceção: a mensagem não é entregue. A política do Approval Gate é a última etapa." });
+  codigo(s, { x: M, y: 1.65, w: W - 2 * M, h: 5.1, cabecalho: "src/fin_mas/core/bus.py · Bus.send (l. 171) e _rejeitar",
+    tamanho: 13, linhas: [
+      "def send(self, msg: Message, delay: int = 1, credencial: str | None = None) -> None:",
+      "    if isinstance(delay, bool) or not isinstance(delay, int) or delay < 1:",
+      "        self._rejeitar(msg, f\"atraso de entrega inválido: {delay!r}\", \"envelope\")",
+      "    if not isinstance(msg.sender, str) or msg.sender not in self._credenciais:",
+      "        self._rejeitar(msg, f\"remetente desconhecido: {msg.sender!r}\", \"autenticacao\")",
+      "    if not self._autentico(msg.sender, credencial):",
+      "        self._rejeitar(msg, \"remetente não autenticado: credencial ausente ou inválida\", \"autenticacao\")",
+      "    …  # esquema do envelope, destinatário e protocolo",
+      "    if emissores is not None and papel_rem not in emissores:",
+      "        self._rejeitar(msg, f\"{proto.id}: papel {papel_rem} de {msg.sender} não pode emitir ...\", \"papel\")",
+      "    …  # conteúdo, conversa e máquina de estados",
+      "    if msg.sender not in (conv.initiator, conv.counterpart):",
+      "        self._rejeitar(msg, f\"{msg.sender} não participa de {msg.conversation_id}\", \"conversa\")",
+      "    …  # por último, _validar_dominio: a política do Approval Gate (etapa \"politica\")",
+      "",
+      "def _rejeitar(self, msg: Message, motivo: str, etapa: str):",
+      "    self.audit.record(self.now, \"rejected\", motivo=motivo, etapa=etapa, ...)",
+      "    raise MensagemRejeitada(motivo, etapa)"] });
+}
+
+{
+  const s = novo({ titulo: "Demo 5: aprovação indevida recusada", parte: 1,
+    mdTexto: "```\npython -m fin_mas run --scenario ataque_decisao_forjada | grep -E \"REJEITADA|MCP INDISPONIVEL|ATAQUES|resposta final\"\n```\n\n" +
+      "14 de 14 ataques rejeitados: 11 recusas do barramento, 2 do gateway MCP e 1 pedido malformado (SOL-900).",
+    notas: "Jiliard. Saída real do cenário ataque_decisao_forjada. Ler três recusas: remetente desconhecido " +
+      "(autenticacao), papel ROLE-REL que não pode emitir approve (papel) e hash do veto que não confere (politica). " +
+      "As duas linhas MCP INDISPONIVEL são o gateway recusando corrigir o ERP sem aprovação e ler o ERP sem credencial. " +
+      "No fim: ATAQUES 14 de 14 rejeitados. A conta: 11 recusas do barramento na tela, 2 do gateway MCP e 1 pedido " +
+      "malformado, recusado pelo esquema numa conversa à parte (SOL-900), que está no trace." });
+  terminal(s, { x: M, y: 1.65, w: W - 2 * M, h: 5.1, arquivo: "ataque_decisao_forjada.txt", tamanho: 11, maximo: 150,
+    comando: "python -m fin_mas run --scenario ataque_decisao_forjada | grep -E \"REJEITADA|MCP INDISPONIVEL|ATAQUES\"" });
 }
 
 // ================================================================================================
@@ -336,6 +416,46 @@ divisor(2, "o Approval Gate e a POL-06 · a trava e a memória · o controle de 
     corpo: "reincidencia_waiver: dois tickets abertos; o waiver de agosto passa, o de setembro é negado e o controller bloqueia." });
 }
 
+{
+  const s = novo({ titulo: "O código da POL-06: a decisão sob a trava", parte: 2,
+    mdTexto: "Trecho de `src/fin_mas/services/memoria.py`, `_decidir_waiver` (l. 260) e `_reincide` (l. 142).",
+    notas: "Danrley. O _decidir_waiver pega a trava, relê as entradas e aplica a mesma regra da oferta (_reincide: outra " +
+      "competência dentro da retenção, antes ou depois). Se reincide, recusa; senão grava na mesma transação." });
+  codigo(s, { x: M, y: 1.65, w: W - 2 * M, h: 5.1, cabecalho: "src/fin_mas/services/memoria.py · _decidir_waiver (l. 260) e _reincide (l. 142)",
+    tamanho: 13, linhas: [
+      "def _reincide(mes: int, competencia: str, retencao: int) -> bool:",
+      "    \"\"\"POL-06: outra competência (não a mesma) a até `retencao` meses, antes ou depois.\"\"\"",
+      "    return 0 < abs(mes - _meses(competencia)) <= retencao",
+      "",
+      "def _decidir_waiver(self, ticket, padroes, aprovador):",
+      "    …",
+      "    with self._sob_trava():",
+      "        for e in self.entradas:",
+      "            if e[\"tipo\"] == \"waiver\" and e[\"chave\"] in padroes and _reincide(mes, e[\"competencia\"], self.retencao):",
+      "                return f\"{MOTIVO_REINCIDENCIA}: waiver {lado} {e['id']} em {e['competencia']}\"",
+      "        if aprovador is not None:",
+      "            …  # grava o waiver na mesma transação, sob a mesma trava",
+      "            novas.append(self._inserir(\"AG-CIN\", \"waiver\", chave, valor, competencia, ...))"] });
+}
+
+{
+  const s = novo({ titulo: "Testes da POL-06: execução real", parte: 2,
+    mdTexto: "```\npython -m pytest tests/e2e/test_approval_gate.py tests/integration/test_revisao_dsm4_memoria.py -k \"recurrence or processos or memory\"\n```\n\n8 passaram.",
+    notas: "Danrley. TEST-424 nas duas ordens de decisão, TEST-459 com dois processos de verdade numa barreira, TEST-470 " +
+      "com pastas de chaves diferentes e TEST-471: reiniciar não apaga a memória. Todos passando." });
+  terminal(s, { x: M, y: 1.65, w: W - 2 * M, h: 5.1, arquivo: "pol06.txt", tamanho: 12, maximo: 125,
+    comando: "python -m pytest tests/e2e/test_approval_gate.py tests/integration/test_revisao_dsm4_memoria.py -k \"recurrence or processos or memory\"" });
+}
+
+{
+  const s = novo({ titulo: "Demo 6 no dashboard: a gerente envolvida não decide", parte: 2,
+    mdTexto: "Vídeo `midia/demo6.mp4`: o operador reinicia `decisao_por_pessoa`; a Carla vê a POL-03 e não decide; o Diego decide e o histórico registra quem foi.",
+    notas: "Danrley. O vídeo roda dentro do slide. A Carla participou do lançamento vetado: o ticket aparece com o " +
+      "impedimento da POL-03 e o botão Decidir desabilitado. O Diego, outro gerente, corrige no ERP, e o histórico " +
+      "registra diego (gerente)." });
+  video(s, { nome: "demo6", x: 1.9, y: 1.6, w: 9.53, h: 5.36 });
+}
+
 // ================================================================================================
 // Parte 3 — Jiliard
 divisor(3, "hipótese não é crença · negociação de prazo · como os testes se organizam · as demonstrações",
@@ -359,18 +479,56 @@ divisor(3, "hipótese não é crença · negociação de prazo · como os testes
 }
 
 {
+  const s = novo({ titulo: "O código: hipótese e negociação de prazo", parte: 3,
+    mdTexto: "Trechos de `src/fin_mas/agents/orc.py`, `concluir_hipotese` (l. 545), e de `src/fin_mas/agents/orq.py`, `_negociar_prazo` (l. 241).",
+    notas: "Jiliard. À esquerda, a hipótese só muda de estado com a evidência e a decisão cita a NORM-11. À direita, o " +
+      "Orquestrador aceita ou recusa a proposta de prazo por regra: só prazo é negociável, nada de extensão com período " +
+      "reservado, uma extensão por subtarefa e um teto." });
+  codigo(s, { x: M, y: 1.65, w: 5.6, h: 5.1, cabecalho: "agents/orc.py · concluir_hipotese (l. 545)", tamanho: 12,
+    linhas: [
+      "def concluir_hipotese(self, i, h, confirmada,",
+      "                      fonte, motivo):",
+      "    self.marcar_hipotese(",
+      "        h,",
+      "        \"confirmada\" if confirmada else \"refutada\",",
+      "        motivo, fonte)",
+      "    self.decide(i.desejo.cid,",
+      "        \"hipótese só muda a avaliação depois de\"",
+      "        \" evidência determinística (NORM-11)\",",
+      "        {\"hipotese\": h.id, \"conta\": h.alvo,",
+      "         \"evidencia\": fonte}, h.estado)",
+      "    self.concluir(i, h.estado,",
+      "        f\"hipótese {h.id} {h.estado}: {motivo}\")"] });
+  codigo(s, { x: M + 5.85, y: 1.65, w: W - 2 * M - 5.85, h: 5.1, cabecalho: "agents/orq.py · _negociar_prazo (l. 241)",
+    tamanho: 12, linhas: [
+      "if c[\"tipo\"] != \"mais_prazo\":",
+      "    motivo = \"só o prazo é negociável\"",
+      "elif sol[\"reserva\"]:",
+      "    motivo = \"período reservado para o fechamento\"",
+      "elif no.get(\"extensoes\"):",
+      "    motivo = \"esta subtarefa já teve uma extensão\"",
+      "elif not 0 < c[\"prazo_extra\"] <= self.max_extensao:",
+      "    motivo = \"extensão fora do teto\"",
+      "if motivo:",
+      "    self.send(msg.sender, \"reject-proposal\", \"PROT-DEL\", ...)",
+      "    return",
+      "novo = self.bus.prazos[msg.conversation_id] + c[\"prazo_extra\"]",
+      "self.send(msg.sender, \"accept-proposal\", \"PROT-DEL\", ...)"] });
+}
+
+{
   const s = novo({ titulo: "Testes: organização e rastreabilidade", parte: 3,
     mdTexto: `| Pasta | O quê |
 |---|---|
 | \`tests/unit\`, \`tests/tui\` | serviços isolados e a TUI de administração |
 | \`tests/e2e\` | cenários, protocolos, ataques, POL-06, equivalência |
 | \`tests/integration\` | dashboard pela API, acesso, experimento, empacotamento, wheel |
-| \`web/e2e\` | 41 roteiros Playwright no navegador |
+| \`web/e2e\` | 42 roteiros Playwright no navegador |
 | \`models/tests.yaml\` | cada teste com id, requisito e elemento do modelo; \`tools/trace.py --check\` sem erros |`,
-    notas: "Jiliard. Os números exatos estão no relatório, gerados pela própria suíte: 735 testes pytest e 41 roteiros " +
+    notas: "Jiliard. Os números exatos estão no relatório, gerados pela própria suíte: 735 testes pytest e 42 roteiros " +
       "Playwright; a rastreabilidade fecha sem erros." });
   numeroGrande(s, { x: M, y: 1.7, w: 3.9, valor: "735", rotulo: "testes pytest, 0 falhas", cor: C.indigo, tamanho: 54 });
-  numeroGrande(s, { x: M + 4.1, y: 1.7, w: 3.9, valor: "41", rotulo: "roteiros Playwright no navegador", cor: C.indigo,
+  numeroGrande(s, { x: M + 4.1, y: 1.7, w: 3.9, valor: "42", rotulo: "roteiros Playwright no navegador", cor: C.indigo,
     tamanho: 54 });
   numeroGrande(s, { x: M + 8.2, y: 1.7, w: 3.9, valor: "0 erros", rotulo: "na cadeia de rastreabilidade", cor: C.teal,
     tamanho: 54 });
@@ -437,9 +595,37 @@ divisor(3, "hipótese não é crença · negociação de prazo · como os testes
   });
 }
 
+[["1", "Negociação de prazo", "negociacao_prazo", "P-NEGOCIAR-PRAZO adotada|propose|accept-proposal|confirmada",
+  "Jiliard. O AG-ORC adota a intenção de negociar e manda propose: a conversa vai de EM_EXECUCAO para NEGOCIANDO. O " +
+  "Orquestrador responde accept-proposal e a hipótese é confirmada dentro do prazo novo."],
+ ["2", "Hipótese confirmada por outro agente", "orc_hipotese_local", "HIPOTESE|QRY-002  AG-ORC|NORM-11",
+  "Jiliard. A hipótese é aceita pela regra local, vira consulta ao AG-CIN (QRY-002) e é confirmada porque o AG-CIN " +
+  "contesta R$ 21.005,86 em C-3002 Marketing. A decisão cita a NORM-11."],
+ ["3", "Hipótese refutada", "hipotese_refutada", "HIPOTESE",
+  "Jiliard. Mesmo mecanismo: o AG-CIN não contesta os lançamentos de C-3001 Pessoal, e a hipótese é refutada."],
+ ["4", "Fechamento bloqueado", "veto_bloqueio", "parecer veto|POLITICA|BLOQUEADO",
+  "Jiliard. O AG-CIN veta pela NORM-04, a política emite o ticket com as opções, ninguém decide no prazo, a POL-08 " +
+  "expira o ticket e o pedido vai de VETADO para BLOQUEADO: sem decisão humana, o fechamento não sai por omissão."]]
+  .forEach(([n, t, cenario, filtro, notas]) => {
+    const s = novo({ titulo: `Demo ${n}: ${t.toLowerCase()}`, parte: 3, notas,
+      mdTexto: "```\npython -m fin_mas run --scenario " + cenario + " | grep -E \"" + filtro + "|resposta final\"\n```" });
+    terminal(s, { x: M, y: 1.65, w: W - 2 * M, h: 5.1, arquivo: `${cenario}.txt`, tamanho: 14, maximo: 999,
+      comando: `python -m fin_mas run --scenario ${cenario} | grep -E "${filtro}"` });
+  });
+
+{
+  const s = novo({ titulo: "Demo 7: POL-06 com dois fechamentos, ao vivo", parte: 3,
+    mdTexto: "Vídeo `midia/demo7.mp4`: dois tickets abertos (agosto e setembro); o waiver de agosto passa; o de setembro é recusado pela POL-06 e o controller bloqueia.",
+    notas: "Jiliard. O caso que o professor apontou na DSM3, no dashboard. Agosto e setembro têm a mesma irregularidade e " +
+      "os dois tickets estão abertos ao mesmo tempo. O controller dá waiver em agosto. Em setembro o waiver ainda " +
+      "aparece, mas na decisão a política relê a memória sob a trava e recusa: reincidência. A opção some do ticket e o " +
+      "controller bloqueia setembro. É o que o TEST-459 garante com dois processos." });
+  video(s, { nome: "demo7", x: 1.9, y: 1.6, w: 9.53, h: 5.36 });
+}
+
 // ================================================================================================
 // Parte 4 — Danrley
-divisor(4, "a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão, limitações e lições",
+divisor(4, "a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão e limitações",
   "Danrley. Workflow equivalente e seu teste; experimento, bloco E, revisão final, limitações e lições.");
 
 {
@@ -652,14 +838,67 @@ divisor(4, "a linha de base justa · o desenho do experimento · os resultados �
   });
 }
 
+divisor(5, "a replicação do bloco E · a resposta à pergunta · as lições",
+  "Jiliard. Bloco E com a replicação confirmatória, a resposta à pergunta da DSM4 e as lições.");
+
 {
-  const s = novo({ titulo: "Lições", parte: 4, escuro: true,
+  const s = novo({ titulo: "Bloco E: confirmado com seeds novas", parte: 5,
+    mdTexto: "As oito conclusões do bloco E viraram hipóteses pré-registradas (commit 95e7923, antes de rodar) e foram " +
+      "testadas com as seeds 31 a 60: 8 de 8 confirmadas (`docs/dsm4/resultados/bloco_e_confirmatorio/confirmacao.md`).",
+    notas: "Jiliard. O bloco E foi desenhado depois dos outros, então o que ele mostrou podia ser acaso das primeiras seeds. " +
+      "Transformamos as oito conclusões em hipóteses com critério, registramos antes de rodar e replicamos com trinta " +
+      "seeds novas. As oito se confirmaram, e duas execuções dão o mesmo CSV." });
+  s.addShape(pres.shapes.RECTANGLE, { x: M, y: 1.75, w: 3.6, h: 4.6, fill: { color: C.navy }, line: { color: C.navy } });
+  texto(s, "8 de 8", { x: M, y: 2.2, w: 3.6, h: 1.2, fontSize: 60, bold: true, color: C.branco, align: "center" });
+  texto(s, "hipóteses pré-registradas e confirmadas nas seeds 31 a 60", { x: M + 0.3, y: 3.5, w: 3.0, h: 1.2,
+    fontSize: 16, color: "C7CEDB", align: "center", valign: "top" });
+  texto(s, "registro antes de rodar · 1.140 execuções · CSV idêntico em duas rodadas", { x: M + 0.3, y: 5.0, w: 3.0,
+    h: 1.0, fontSize: 13, color: C.teal, align: "center" });
+  [["H-E1", "o mesmo mês é publicado no máximo uma vez"], ["H-E2", "meses diferentes: o SMA termina antes (paralelo)"],
+   ["H-E3", "o SMA troca mais mensagens"], ["H-E4", "mesmos mecanismos, mesmo resultado, seed a seed"],
+   ["H-E5", "sob 15% de perda, o SMA publica menos, sem crítica sem tratamento"],
+   ["H-E6", "especialista fora do ar: o reenvio recupera"], ["H-E7", "mais irregularidades, mais intervenções humanas"],
+   ["H-E8", "o tempo lógico não depende do volume; o de parede, sim"]].forEach(([id, d], i) => {
+    const y = 1.75 + i * 0.58;
+    s.addShape(pres.shapes.OVAL, { x: 4.5, y: y + 0.08, w: 0.36, h: 0.36, fill: { color: C.verde }, line: { color: C.verde } });
+    texto(s, "✓", { x: 4.5, y: y + 0.08, w: 0.36, h: 0.36, fontSize: 13, bold: true, color: C.branco, align: "center", valign: "middle" });
+    texto(s, id, { x: 5.05, y, w: 0.9, h: 0.52, fontSize: 15, bold: true, color: C.navy, valign: "middle" });
+    texto(s, d, { x: 6.0, y, w: 6.7, h: 0.52, fontSize: 15, color: C.tinta, valign: "middle" });
+  });
+}
+
+{
+  const s = novo({ titulo: "Com as mesmas funções, agentes valem a pena?", parte: 5,
+    mdTexto: `- **Qualidade:** empate. Sem falhas, os 240 pares deram o mesmo resultado; nenhuma crítica publicada sem tratamento
+- **Robustez e custo:** o workflow vence. Sob perda de mensagens o SMA cai (64% com 15% de perda) e troca mais mensagens
+- **Cognição local:** sem ganho significativo (p = 0,26)
+- **O que o SMA entrega é estrutural:** separação auditável, veto independente, decisão humana atestada, paralelismo entre pedidos`,
+    notas: "Jiliard. A resposta honesta: pelo resultado, não. Com as mesmas funções, empata em qualidade e perde em " +
+      "robustez e custo; a cognição local não teve ganho significativo. O que justifica os agentes é o desenho: " +
+      "responsabilidades separadas e auditáveis, um veto que não depende de quem calcula, a decisão humana atestada, e " +
+      "o atendimento paralelo de pedidos, que um controlador único só teria com vários atendentes." });
+  [["Qualidade", "empate", "240 de 240 pares iguais sem falhas; 0 críticas sem tratamento", C.teal],
+   ["Robustez e custo", "workflow vence", "64% contra 100% com 15% de perda; 15,75 contra 0,88 mensagens", C.coral],
+   ["Cognição local", "sem ganho", "não significativo (p = 0,26)", C.indigo],
+   ["Desenho", "o que o SMA entrega", "separação auditável, veto independente, decisão atestada, paralelismo", C.verde]]
+    .forEach(([t, v, d, cor], i) => {
+      const x = M + (i % 2) * 6.2, y = 1.8 + Math.floor(i / 2) * 2.4;
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w: 5.95, h: 2.15, fill: { color: C.claro }, line: { color: C.claro } });
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w: 0.08, h: 2.15, fill: { color: cor }, line: { color: cor } });
+      texto(s, t, { x: x + 0.3, y: y + 0.2, w: 5.4, h: 0.4, fontSize: 16, color: C.cinza });
+      texto(s, v, { x: x + 0.3, y: y + 0.6, w: 5.4, h: 0.7, fontSize: 30, bold: true, color: cor });
+      texto(s, d, { x: x + 0.3, y: y + 1.35, w: 5.4, h: 0.7, fontSize: 15, color: C.tinta, valign: "top" });
+    });
+}
+
+{
+  const s = novo({ titulo: "Lições", parte: 5, escuro: true,
     mdTexto: `- Comparar com uma linha de base **com as mesmas funções** mudou a conclusão
 - Falhas sorteadas acharam um defeito que os cenários fixos nunca exercitaram; correções simuladas independentes acharam mais defeitos, inclusive nesta entrega
 - O que o SMA entrega é estrutural: separação auditável, veto independente, decisão humana atestada, negociação, extensibilidade, e isso se manteve com o sistema degradado
 - Agentificar tudo não ajudou: cognição só onde há escolha sob incerteza
 - Pré-registro, testes modelados e números gerados das fontes tornam o relato verificável`,
-    notas: "Danrley, fechando em nome dos dois. Com funções iguais, empata em qualidade e perde em custo e robustez; o que " +
+    notas: "Jiliard, fechando em nome dos dois. Com funções iguais, empata em qualidade e perde em custo e robustez; o que " +
       "ganha não é número, é desenho. Falhas sorteadas acharam um defeito que os cenários fixos nunca exercitaram; " +
       "correções simuladas independentes acharam mais defeitos, inclusive nesta entrega. O que o SMA entrega se manteve " +
       "com o sistema degradado." });

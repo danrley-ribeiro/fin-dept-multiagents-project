@@ -1,0 +1,7 @@
+t=002 #040 DEL-001  HIPOTESE AG-ORC: AG-ORC-H001 causa_controle(C-3002 Marketing) aceita (local:R-OBS-REPETICAO)
+t=012 #064 DEL-001  DELIBERA AG-ORC: verificar_hipotese:2026-09|C-3002 Marketing|AG-ORC-H001 -> P-VERIFICAR-COM-CIN [P-CONFERIR-EVIDENCIA x u=42; P-VERIFICAR-COM-CIN u=31; P-NEGOCIAR-PRAZO x u=30; P-VERIFICAR-NO-HISTORICO x u=31; P-ARQUIVAR-HIPOTESE u=10]
+t=012 #067 QRY-002  AG-ORC -> AG-CIN query-ref  [CRIADA -> AGUARDANDO]
+t=012 #068 DEL-001  HIPOTESE AG-ORC: AG-ORC-H001 causa_controle(C-3002 Marketing) em_verificacao (consulta QRY-002 ao AG-CIN)
+t=014 #099 DEL-001  HIPOTESE AG-ORC: AG-ORC-H001 causa_controle(C-3002 Marketing) confirmada (AG-CIN contesta R$ 21.005,86 em C-3002 Marketing)
+t=014 #101 DEL-001  DECISAO AG-ORC: hipótese só muda a avaliação depois de evidência determinística (NORM-11) => "confirmada"
+resposta final: inform para SOL-001

@@ -158,5 +158,5 @@ A lista completa está em [`docs/dsm4/limitacoes.md`](../../docs/dsm4/limitacoes
   contra quem lê o disco; pedido sem atestado no PROT-SOL.
 - Uma máquina, só loopback; nenhum conector de fornecedor nem ERP real; algumas funções de acesso só pela
   API, CLI e TUI (sem tela no dashboard).
-- Os roteiros Playwright (41, no Chrome headless) rodam por `make web-test` e passaram na versão entregue
+- Os roteiros Playwright (42, no Chrome headless) rodam por `make web-test` e passaram na versão entregue
   em 25/11/2026. A tabela de testes do relatório reúne essa execução do navegador com os resultados do pytest e do vitest.

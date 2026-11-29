@@ -106,6 +106,35 @@ test("reincidência: a política nega o waiver e o diálogo não o oferece", asy
   await contexto.close();
 });
 
+test("reincidência com os dois tickets abertos: a política recusa o segundo waiver e o painel deixa de oferecê-lo",
+  async ({ browser, request }) => {
+  // O caso da DSM3: agosto e setembro pendentes ao mesmo tempo. O waiver de setembro é recusado na decisão (POL-06) e a
+  // política reavalia o ticket; o painel precisa refletir isso (antes, continuava oferecendo o waiver negado).
+  await reiniciar(request, "reincidencia_waiver", true);
+  const pendentes = async () => ((await estado(request)).pendentes_humanos as { solicitacao: string }[])
+    .map((p) => p.solicitacao).sort();
+  for (let i = 0; i < 800 && (await pendentes()).length < 2; i++) await comando(request, { tipo: "passo", n: 1 });
+  expect(await pendentes()).toEqual(["SOL-001", "SOL-002"]);
+  const { page, contexto } = await paginaDe(browser, "controller");
+  await page.getByRole("tab", { name: "Aprovações" }).click();
+  const central = page.getByRole("region", { name: "Central de aprovações" });
+  await central.getByLabel("Ticket APR-001").getByRole("button", { name: "Decidir" }).click();
+  let dialogo = page.getByRole("dialog", { name: /Veto do AG-CIN · SOL-001/ });
+  await dialogo.getByLabel("Justificativa").fill("risco aceito pela diretoria nesta competência");
+  await dialogo.getByRole("button", { name: "Waiver (aceitar o risco)" }).click();
+  await expect.poll(pendentes).toEqual(["SOL-002"]);
+  await central.getByLabel("Ticket APR-002").getByRole("button", { name: "Decidir" }).click();
+  dialogo = page.getByRole("dialog", { name: /Veto do AG-CIN · SOL-002/ });
+  await dialogo.getByLabel("Justificativa").fill("risco aceito pela diretoria de novo");
+  await dialogo.getByRole("button", { name: "Waiver (aceitar o risco)" }).click();  // ainda oferecido: emitido junto
+  if (!(await dialogo.isVisible())) await central.getByLabel("Ticket APR-002").getByRole("button", { name: "Decidir" }).click();
+  await expect(dialogo).toContainText("Waiver não admitido pela política");
+  await expect(dialogo.getByRole("button", { name: "Waiver (aceitar o risco)" })).toBeDisabled();
+  await dialogo.getByRole("button", { name: "Bloquear" }).click();
+  await expect.poll(pendentes).toEqual([]);
+  await contexto.close();
+});
+
 test("desligar o AG-CIN gera perdas, timeout, replanejamento do AG-ORC e falha explícita", async ({ page, request }) => {
   await reiniciar(request, "desvio_irregular", true);
   await abrir(page);

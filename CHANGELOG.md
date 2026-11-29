@@ -56,6 +56,12 @@ Revisão do commit `1e03ee5` e resposta ao feedback da DSM3 (branch `dsm4-revisa
 - Operar × aprovar: a conta de demonstração `avaliador` deixou de aprovar (opera, pede e audita; quem decide é o
   `controller`, a `elisa`, o `diego`...), e o ajuste de modelos e cotas (`PERM-MOD-CONFIG`) passou do ROLE-APR para o
   ROLE-OPE: quem decide vetos não liga o LLM. Testes de navegador decidem como `controller` (TEST-115, 153, 453).
+- Dashboard: com dois tickets abertos ao mesmo tempo, depois que a POL-06 recusa o segundo waiver, o painel deixa de
+  oferecê-lo (o reducer aplica o evento `reavaliado` da política às opções do ticket; antes a janela de decisão seguia
+  oferecendo o waiver negado até o fim). Teste de unidade no reducer e roteiro Playwright novo do caso da DSM3 (42).
+- Apresentação: 40 slides em cinco partes, com o código real em painéis, a saída real das demos de terminal
+  (`deck/capturar_terminal.py`) e as demos 6 e 7 do dashboard em vídeo, gravadas pelo Playwright (`web/demos/`);
+  cópia em PDF. Roteiro slide a slide para as partes do Jiliard (1, 3 e 5).
 - Experimento: replicação confirmatória do bloco E. As oito conclusões do exploratório viraram hipóteses com
   critério de decisão, pré-registradas em `docs/dsm4/experimento-bloco-e.md` (commit `95e7923`, antes de rodar),
   e foram testadas com as seeds 31 a 60 (`--primeira-seed 31`; 1.140 execuções, CSV `052615d2…`, idêntico em

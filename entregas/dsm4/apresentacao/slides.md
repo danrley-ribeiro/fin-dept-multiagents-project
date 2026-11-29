@@ -12,10 +12,10 @@ versão curta; o conteúdo completo de cada um está aqui e nas notas do apresen
 
 DSM4 — Sistema Multiagente de Controladoria. Entrega final: o código, os testes, as demonstrações e o experimento. Danrley Moreira Ribeiro · Jiliard Mai Peifer — INE5628 Sistemas Multiagentes · UFSC · dezembro de 2026.
 
-Quatro partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); 3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base, experimento e fechamento (Danrley).
+Cinco partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); 3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base e experimento (Danrley); 5. Encerramento (Jiliard).
 
 ::: notes
-Jiliard. Apresenta os dois autores e as quatro partes do vídeo: o código e os testes primeiro, depois as demonstrações e o experimento.
+Jiliard. Apresenta os dois autores e as partes do vídeo: o código e os testes primeiro, com as demonstrações, depois o experimento e o encerramento.
 :::
 
 # Parte 1 — Arquitetura e comunicação segura
@@ -99,6 +99,26 @@ Jiliard, com models/protocols.yaml e core/fsm.py abertos. A FSM é dado, conferi
 Jiliard, percorrendo Bus.send no editor. É aqui que morreram os ataques da DSM2: decisão forjada, transição por quem não participa, mensagem malformada. Cada recusa vira registro rejected com a etapa.
 :::
 
+# O código: Bus.send recusa na primeira etapa que falha
+
+Trecho de `src/fin_mas/core/bus.py`, `Bus.send` (l. 171): envelope, autenticação, papel, conversa e, por último, a política; cada recusa passa por `_rejeitar`, que grava `rejected` com a etapa e interrompe o envio.
+
+::: notes
+Jiliard. Cada if é uma etapa da cadeia. Toda recusa passa pelo _rejeitar, que grava o registro rejected com a etapa no trace e lança a exceção: a mensagem não é entregue. A política do Approval Gate é a última etapa.
+:::
+
+# Demo 5: aprovação indevida recusada
+
+```
+python -m fin_mas run --scenario ataque_decisao_forjada | grep -E "REJEITADA|MCP INDISPONIVEL|ATAQUES|resposta final"
+```
+
+14 de 14 ataques rejeitados: 11 recusas do barramento, 2 do gateway MCP e 1 pedido malformado (SOL-900).
+
+::: notes
+Jiliard. Saída real do cenário ataque_decisao_forjada. Ler três recusas: remetente desconhecido (autenticacao), papel ROLE-REL que não pode emitir approve (papel) e hash do veto que não confere (politica). As duas linhas MCP INDISPONIVEL são o gateway recusando corrigir o ERP sem aprovação e ler o ERP sem credencial. No fim: ATAQUES 14 de 14 rejeitados. A conta: 11 recusas do barramento na tela, 2 do gateway MCP e 1 pedido malformado, recusado pelo esquema numa conversa à parte (SOL-900), que está no trace.
+:::
+
 # Parte 2 — Approval Gate, memória e acesso
 
 Danrley. Approval Gate e POL-06, trava e memória, acesso; testes da POL-06; demos 6 e 7 no dashboard.
@@ -142,6 +162,34 @@ Danrley. Os dois primeiros itens vieram da correção simulada desta entrega: co
 Danrley. Rodar os testes da POL-06 no terminal e depois as demos 6 e 7 no dashboard: operador reinicia, carla, diego e controller decidem. A memória sobrevive ao reinício.
 :::
 
+# O código da POL-06: a decisão sob a trava
+
+Trecho de `src/fin_mas/services/memoria.py`, `_decidir_waiver` (l. 260) e `_reincide` (l. 142).
+
+::: notes
+Danrley. O _decidir_waiver pega a trava, relê as entradas e aplica a mesma regra da oferta (_reincide: outra competência dentro da retenção, antes ou depois). Se reincide, recusa; senão grava na mesma transação.
+:::
+
+# Testes da POL-06: execução real
+
+```
+python -m pytest tests/e2e/test_approval_gate.py tests/integration/test_revisao_dsm4_memoria.py -k "recurrence or processos or memory"
+```
+
+8 passaram.
+
+::: notes
+Danrley. TEST-424 nas duas ordens de decisão, TEST-459 com dois processos de verdade numa barreira, TEST-470 com pastas de chaves diferentes e TEST-471: reiniciar não apaga a memória. Todos passando.
+:::
+
+# Demo 6 no dashboard: a gerente envolvida não decide
+
+Vídeo `midia/demo6.mp4`: o operador reinicia `decisao_por_pessoa`; a Carla vê a POL-03 e não decide; o Diego decide e o histórico registra quem foi.
+
+::: notes
+Danrley. O vídeo roda dentro do slide. A Carla participou do lançamento vetado: o ticket aparece com o impedimento da POL-03 e o botão Decidir desabilitado. O Diego, outro gerente, corrige no ERP, e o histórico registra diego (gerente).
+:::
+
 # Parte 3 — Agentes, testes e demonstrações
 
 Jiliard. Agentes BDI e negociação; organização dos testes, testes negativos e suíte do ZIP; demos 1 a 4.
@@ -161,6 +209,14 @@ Jiliard. Abertura da Parte 3: Agentes, testes e demonstrações. hipótese não 
 Jiliard, Parte 3: hipótese e negociação (o workflow equivalente fica com o Danrley, na Parte 4). O AG-REL BDI não se justificou e está escrito no ADR-010.
 :::
 
+# O código: hipótese e negociação de prazo
+
+Trechos de `src/fin_mas/agents/orc.py`, `concluir_hipotese` (l. 545), e de `src/fin_mas/agents/orq.py`, `_negociar_prazo` (l. 241).
+
+::: notes
+Jiliard. À esquerda, a hipótese só muda de estado com a evidência e a decisão cita a NORM-11. À direita, o Orquestrador aceita ou recusa a proposta de prazo por regra: só prazo é negociável, nada de extensão com período reservado, uma extensão por subtarefa e um teto.
+:::
+
 # Testes: organização e rastreabilidade
 
 | Pasta | O quê |
@@ -168,11 +224,11 @@ Jiliard, Parte 3: hipótese e negociação (o workflow equivalente fica com o Da
 | `tests/unit`, `tests/tui` | serviços isolados e a TUI de administração |
 | `tests/e2e` | cenários, protocolos, ataques, POL-06, equivalência |
 | `tests/integration` | dashboard pela API, acesso, experimento, empacotamento, wheel |
-| `web/e2e` | 41 roteiros Playwright no navegador |
+| `web/e2e` | 42 roteiros Playwright no navegador |
 | `models/tests.yaml` | cada teste com id, requisito e elemento do modelo; `tools/trace.py --check` sem erros |
 
 ::: notes
-Jiliard. Os números exatos estão no relatório, gerados pela própria suíte: 735 testes pytest e 41 roteiros Playwright; a rastreabilidade fecha sem erros.
+Jiliard. Os números exatos estão no relatório, gerados pela própria suíte: 735 testes pytest e 42 roteiros Playwright; a rastreabilidade fecha sem erros.
 :::
 
 # Os testes que sustentam as afirmações
@@ -203,12 +259,60 @@ Dashboard (Parte 2): `decisao_por_pessoa` (a gerente envolvida não decide) e `r
 Jiliard. Seguir o roteiro: cada comando com o filtro indicado, para a tela mostrar só as linhas que importam. A demo 5 (ataque_decisao_forjada) foi mostrada na Parte 1; as demos 6 e 7, no dashboard, na Parte 2.
 :::
 
-# Parte 4 — Linha de base, experimento e fechamento
+# Demo 1: negociação de prazo
+
+```
+python -m fin_mas run --scenario negociacao_prazo | grep -E "P-NEGOCIAR-PRAZO adotada|propose|accept-proposal|confirmada|resposta final"
+```
+
+::: notes
+Jiliard. O AG-ORC adota a intenção de negociar e manda propose: a conversa vai de EM_EXECUCAO para NEGOCIANDO. O Orquestrador responde accept-proposal e a hipótese é confirmada dentro do prazo novo.
+:::
+
+# Demo 2: hipótese confirmada por outro agente
+
+```
+python -m fin_mas run --scenario orc_hipotese_local | grep -E "HIPOTESE|QRY-002  AG-ORC|NORM-11|resposta final"
+```
+
+::: notes
+Jiliard. A hipótese é aceita pela regra local, vira consulta ao AG-CIN (QRY-002) e é confirmada porque o AG-CIN contesta R$ 21.005,86 em C-3002 Marketing. A decisão cita a NORM-11.
+:::
+
+# Demo 3: hipótese refutada
+
+```
+python -m fin_mas run --scenario hipotese_refutada | grep -E "HIPOTESE|resposta final"
+```
+
+::: notes
+Jiliard. Mesmo mecanismo: o AG-CIN não contesta os lançamentos de C-3001 Pessoal, e a hipótese é refutada.
+:::
+
+# Demo 4: fechamento bloqueado
+
+```
+python -m fin_mas run --scenario veto_bloqueio | grep -E "parecer veto|POLITICA|BLOQUEADO|resposta final"
+```
+
+::: notes
+Jiliard. O AG-CIN veta pela NORM-04, a política emite o ticket com as opções, ninguém decide no prazo, a POL-08 expira o ticket e o pedido vai de VETADO para BLOQUEADO: sem decisão humana, o fechamento não sai por omissão.
+:::
+
+# Demo 7: POL-06 com dois fechamentos, ao vivo
+
+Vídeo `midia/demo7.mp4`: dois tickets abertos (agosto e setembro); o waiver de agosto passa; o de setembro é recusado pela POL-06 e o controller bloqueia.
+
+::: notes
+Jiliard. O caso que o professor apontou na DSM3, no dashboard. Agosto e setembro têm a mesma irregularidade e os dois tickets estão abertos ao mesmo tempo. O controller dá waiver em agosto. Em setembro o waiver ainda aparece, mas na decisão a política relê a memória sob a trava e recusa: reincidência. A opção some do ticket e o controller bloqueia setembro. É o que o TEST-459 garante com dois processos.
+:::
+
+# Parte 4 — Linha de base e experimento
 
 Danrley. Workflow equivalente e seu teste; experimento, bloco E, revisão final, limitações e lições.
 
 ::: notes
-Danrley. Abertura da Parte 4: Linha de base, experimento e fechamento. a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão, limitações e lições.
+Danrley. Abertura da Parte 4: Linha de base e experimento. a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão e limitações.
 :::
 
 # A linha de base justa: o workflow equivalente
@@ -318,6 +422,33 @@ Danrley. Cada item tem teste. O waiver é gravado antes de a decisão chegar ao 
 Danrley. A lista completa está em docs/dsm4/limitacoes.md, sem suavizar.
 :::
 
+# Parte 5 — Encerramento: o que os números respondem
+
+Jiliard. Bloco E com a replicação confirmatória, a resposta à pergunta da DSM4 e as lições.
+
+::: notes
+Jiliard. Abertura da Parte 5: Encerramento: o que os números respondem. a replicação do bloco E · a resposta à pergunta · as lições.
+:::
+
+# Bloco E: confirmado com seeds novas
+
+As oito conclusões do bloco E viraram hipóteses pré-registradas (commit 95e7923, antes de rodar) e foram testadas com as seeds 31 a 60: 8 de 8 confirmadas (`docs/dsm4/resultados/bloco_e_confirmatorio/confirmacao.md`).
+
+::: notes
+Jiliard. O bloco E foi desenhado depois dos outros, então o que ele mostrou podia ser acaso das primeiras seeds. Transformamos as oito conclusões em hipóteses com critério, registramos antes de rodar e replicamos com trinta seeds novas. As oito se confirmaram, e duas execuções dão o mesmo CSV.
+:::
+
+# Com as mesmas funções, agentes valem a pena?
+
+- **Qualidade:** empate. Sem falhas, os 240 pares deram o mesmo resultado; nenhuma crítica publicada sem tratamento
+- **Robustez e custo:** o workflow vence. Sob perda de mensagens o SMA cai (64% com 15% de perda) e troca mais mensagens
+- **Cognição local:** sem ganho significativo (p = 0,26)
+- **O que o SMA entrega é estrutural:** separação auditável, veto independente, decisão humana atestada, paralelismo entre pedidos
+
+::: notes
+Jiliard. A resposta honesta: pelo resultado, não. Com as mesmas funções, empata em qualidade e perde em robustez e custo; a cognição local não teve ganho significativo. O que justifica os agentes é o desenho: responsabilidades separadas e auditáveis, um veto que não depende de quem calcula, a decisão humana atestada, e o atendimento paralelo de pedidos, que um controlador único só teria com vários atendentes.
+:::
+
 # Lições
 
 - Comparar com uma linha de base **com as mesmas funções** mudou a conclusão
@@ -327,5 +458,5 @@ Danrley. A lista completa está em docs/dsm4/limitacoes.md, sem suavizar.
 - Pré-registro, testes modelados e números gerados das fontes tornam o relato verificável
 
 ::: notes
-Danrley, fechando em nome dos dois. Com funções iguais, empata em qualidade e perde em custo e robustez; o que ganha não é número, é desenho. Falhas sorteadas acharam um defeito que os cenários fixos nunca exercitaram; correções simuladas independentes acharam mais defeitos, inclusive nesta entrega. O que o SMA entrega se manteve com o sistema degradado.
+Jiliard, fechando em nome dos dois. Com funções iguais, empata em qualidade e perde em custo e robustez; o que ganha não é número, é desenho. Falhas sorteadas acharam um defeito que os cenários fixos nunca exercitaram; correções simuladas independentes acharam mais defeitos, inclusive nesta entrega. O que o SMA entrega se manteve com o sistema degradado.
 :::

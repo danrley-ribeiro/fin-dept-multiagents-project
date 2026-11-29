@@ -1,7 +1,10 @@
 # Parte 2 — Danrley: Approval Gate, memória e acesso
 
-**Tempo:** 7:10 a 15:50 (cerca de 8 minutos e meio) · **Slides:** 8 a 11 · **Telas:** slides, editor, terminal e
-dashboard. Índice e preparação: [roteiro.md](roteiro.md).
+**Situação:** gravado (3 min 32 s, `videos/DSM4 - Danrley - Parte 2.mp4`, fora do Git). O Danrley usou a sua versão dos
+slides, com o código dos testes, a execução e o vídeo da demo 6; o deck do repositório reproduz esses slides (10 a 16).
+A demo 7 passou para a Parte 3 (Jiliard). Este roteiro fica como referência do conteúdo.
+
+**Tempo:** 7:00 a 10:32 · **Slides:** 10 a 16. Índice e preparação: [roteiro.md](roteiro.md).
 
 **Antes de gravar:**
 - **Editor**, abas nesta ordem: `src/fin_mas/services/politica.py` (Ctrl+G 143), `src/fin_mas/services/memoria.py`
@@ -19,14 +22,14 @@ A fala é o texto entre aspas. Pode ajustar uma palavra para soar natural, sem m
 
 ### Cena 1 · Abertura da Parte 2 (7:10 a 7:20)
 
-**Na tela:** slide 8 (divisor "2 · Approval Gate, memória e acesso").
+**Na tela:** slide 10 (divisor "2 · Approval Gate, memória e acesso").
 
 **Fala:** "Eu sou o Danrley Moreira Ribeiro. Nesta parte, mostro a decisão humana: como ela é pedida, quem pode
 tomá-la e como a regra de reincidência de waiver, a POL-06, vale mesmo com fechamentos simultâneos."
 
 ### Cena 2 · Approval Gate e POL-06 (7:20 a 9:50)
 
-**Na tela:** slide 9 por 15 segundos; depois o editor em `src/fin_mas/services/politica.py`, `emitir` (l. 143) e
+**Na tela:** slide 11 por 15 segundos; depois o editor em `src/fin_mas/services/politica.py`, `emitir` (l. 143) e
 `_validar_apr` (l. 234); em seguida `src/fin_mas/services/memoria.py`, `_reincide` (l. 142) e `_decidir_waiver` (l. 260).
 
 **Fala:** "Quando o AG-CIN veta uma publicação, o veto vira um ticket. Aqui no `emitir`, o ticket guarda o hash do
@@ -41,7 +44,7 @@ opção de waiver, para o dashboard não oferecer de novo."
 
 ### Cena 3 · Trava e memória entre execuções (9:50 a 11:20)
 
-**Na tela:** slide 10 por 10 segundos; depois o editor em `src/fin_mas/services/selado.py`, `trava` (l. 107); depois
+**Na tela:** slide 12 por 10 segundos; depois o editor em `src/fin_mas/services/selado.py`, `trava` (l. 107); depois
 `src/fin_mas/live.py`, no comando `limpar_memoria`.
 
 **Fala:** "A trava é do sistema operacional e fica num arquivo ao lado da memória, o `memoria.json.lock`. Isso importa:
@@ -63,7 +66,7 @@ conta da mesma pessoa do ERP."
 
 ### Cena 5 · Os testes da POL-06 (12:20 a 13:50)
 
-**Na tela:** slide 11 por 10 segundos; depois o terminal.
+**Na tela:** slide 13 por 10 segundos; depois o terminal.
 
 ```bash
 python -m pytest tests/e2e/test_approval_gate.py tests/integration/test_revisao_dsm4_memoria.py -q -k "recurrence or processos or memory"

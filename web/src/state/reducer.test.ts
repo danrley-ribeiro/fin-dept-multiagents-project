@@ -46,4 +46,16 @@ describe("escritório reconstruído do trace exportado", () => {
     const fim = aplicarTodos(s, t.registros.filter((r) => r.seq > s.seq));
     expect(fim.pendentes).toEqual({});
   });
+
+  it("ticket concorrente reavaliado pela POL-06 deixa de oferecer o waiver no painel", () => {
+    const t = trace("veto_waiver");
+    const ateAviso = t.registros.filter((r) => r.seq <= t.registros.find((x) => x.performative === "propose-action")!.seq);
+    const s = aplicarTodos(estadoInicial(), ateAviso);
+    const cid = s.pendentes["SOL-001"].conversation_id;
+    expect(s.pendentes["SOL-001"].opcoes).toContain("waiver");
+    const reavaliado = { seq: s.seq + 1, t: 99, kind: "politica", conversation_id: cid, agente: "SVC-POL",
+      evento: "reavaliado", regra: "POL-06", motivo: "POL-06: reincidência", opcoes: ["corrigir", "bloquear"] };
+    const depois = aplicarTodos(s, [reavaliado as never]);
+    expect(depois.pendentes["SOL-001"].opcoes).toEqual(["corrigir", "bloquear"]);
+  });
 });

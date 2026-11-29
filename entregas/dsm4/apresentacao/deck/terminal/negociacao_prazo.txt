@@ -1,0 +1,6 @@
+t=022 #078 DEL-001  INTENCAO AG-ORC: AG-ORC-I005 P-NEGOCIAR-PRAZO adotada (negociar mais prazo com o Orquestrador e então consultar o AG-CIN)
+t=022 #079 DEL-001  AG-ORC -> AG-ORQ propose  [EM_EXECUCAO -> NEGOCIANDO]
+t=023 #083 DEL-001  AG-ORQ -> AG-ORC accept-proposal  [NEGOCIANDO -> EM_EXECUCAO]
+t=024 #085 DEL-001  INTENCAO AG-ORC: AG-ORC-I005 P-NEGOCIAR-PRAZO retomada (accept-proposal em DEL-001)
+t=026 #116 DEL-001  HIPOTESE AG-ORC: AG-ORC-H001 causa_controle(C-3002 Marketing) confirmada (AG-CIN contesta R$ 21.005,86 em C-3002 Marketing)
+resposta final: inform para SOL-001

@@ -1,0 +1,4 @@
+t=002 #042 DEL-001  HIPOTESE AG-ORC: AG-ORC-H001 causa_controle(C-3001 Pessoal) aceita (local:R-OBS-REPETICAO)
+t=004 #099 DEL-001  DELIBERA AG-ORC: verificar_hipotese:2026-09|C-3001 Pessoal|AG-ORC-H001 -> P-CONFERIR-EVIDENCIA [P-CONFERIR-EVIDENCIA u=42; P-VERIFICAR-COM-CIN x u=31; P-NEGOCIAR-PRAZO x u=30; P-VERIFICAR-NO-HISTORICO x u=31; P-ARQUIVAR-HIPOTESE u=10]
+t=004 #101 DEL-001  HIPOTESE AG-ORC: AG-ORC-H001 causa_controle(C-3001 Pessoal) refutada (AG-CIN não contesta lançamentos de C-3001 Pessoal)
+resposta final: inform para SOL-001

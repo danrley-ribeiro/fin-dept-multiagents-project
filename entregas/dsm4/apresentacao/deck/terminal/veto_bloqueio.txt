@@ -1,0 +1,6 @@
+t=010 #105 CMP-001  DECISAO AG-CIN: parecer veto via P-VETAR-COM-CORRECAO: NORM-04: não conformidade crítica veta a publicação => {"achados": 1, "criticos": 1}
+t=012 #110 APR-001  POLITICA POL-01 ticket emitido require_approval opções=['corrigir', 'waiver', 'bloquear'] veto=936012a569c4
+t=032 #116 APR-001  POLITICA POL-08 ticket expirado
+t=032 #117 SOL-001  DECISAO AG-ORQ: POL-08: prazo da aprovação esgotado sem decisão => "BLOQUEADO"
+t=032 #118 CMP-001  AG-ORQ -> AG-CIN prazo_esgotado  [VETADO -> BLOQUEADO]
+resposta final: failure para SOL-001

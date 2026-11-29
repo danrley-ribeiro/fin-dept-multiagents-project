@@ -178,7 +178,7 @@ empresas) e trouxeram limitações próprias, nas seções "Conectores e fontes"
   nenhuma interface.
 - **Dashboard só web**; a sequência de uma conversa aparece como lista (o diagrama sai pela CLI).
 - **Prazos em tempo lógico**: sem calendário real; o escalonamento (POL-14) também conta em ticks.
-- **Os 41 roteiros Playwright** passaram no Chrome em 25/11/2026. Usam servidores locais e contas de demonstração.
+- **Os 42 roteiros Playwright** passaram no Chrome em 29/11/2026. Usam servidores locais e contas de demonstração.
 - **`tools/trace.py` confere a existência do teste pelo nome**, não o que ele verifica.
 - **Sem testes unitários novos** desde a DSM2, por decisão dos autores: a cobertura nova é por e2e,
   integração e interface.

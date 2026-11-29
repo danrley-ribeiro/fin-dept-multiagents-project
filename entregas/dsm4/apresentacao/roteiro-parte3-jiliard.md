@@ -1,119 +1,88 @@
 # Parte 3 — Jiliard: agentes, testes e demonstrações
 
-**Tempo:** 15:50 a 22:35 (cerca de 6 minutos e 45 segundos) · **Slides:** 12 a 16 · **Telas:** slides, editor e
-terminal. Índice e preparação: [roteiro.md](roteiro.md).
+**Tempo:** cerca de 8 minutos e meio (10:32 a 19:00) · **Slides:** 17 a 27 · **Tudo dentro da apresentação:** o
+código, a saída do terminal e o vídeo da demo 7 estão nos slides. Índice: [roteiro.md](roteiro.md).
 
-**Antes de gravar:** apresentação no slide 12; no editor, abas nesta ordem: `src/fin_mas/agents/orc.py` (Ctrl+G 545),
-`src/fin_mas/core/inferencia.py` (Ctrl+G 165), `src/fin_mas/agents/orq.py` (Ctrl+G 241), `models/tests.yaml`,
-`tests/e2e/test_protocolos_invalidos.py`; terminal na raiz com o ambiente ativado; o fim de uma execução da suíte
-inteira já salvo num arquivo ou num terminal à parte.
+Esta parte inclui a **demo 7** (POL-06 com dois fechamentos), que ficou de fora da gravação do Danrley.
 
-A fala é o texto entre aspas. Pode ajustar uma palavra para soar natural, sem mudar o conteúdo.
+**Antes de gravar:** `DSM4-apresentacao.pptx` no modo de apresentação (F5), a partir do slide 17. No slide 27 o vídeo
+toca com um clique (ou já ao entrar no slide); deixe-o rodar até o fim antes de avançar.
 
 ---
 
-### Cena 1 · Abertura da Parte 3 (15:50 a 15:55)
+### Slide 17 · Abertura da Parte 3 (0:05)
 
-**Na tela:** slide 12 (divisor "3 · Agentes, testes e demonstrações").
+**Fale:** "Voltando: agora os agentes, os testes e as demonstrações."
 
-**Fala:** "Voltando: agora os agentes, os testes e as demonstrações."
+### Slide 18 · Agentes: hipótese não é crença (0:50)
 
-### Cena 2 · Hipótese não é crença (15:55 a 17:25)
+**Fale:** "O AG-ORC, de orçamento, é um agente BDI. Quando vê um desvio, ele forma uma hipótese sobre a causa, por uma
+regra local ou, opcionalmente, por um LLM. Mas hipótese não é crença. A proposta passa por regras determinísticas, que
+impedem um LLM de empurrar uma conclusão sem sustentação. Depois vira uma ação epistêmica: o agente pergunta ao AG-CIN,
+e só a evidência dele confirma ou refuta. A negociação de prazo segue o mesmo espírito. E a regra de que um waiver não
+se repete não está escrita em nenhum agente: ela emerge da memória, da crença do AG-CIN e da política."
 
-**Na tela:** slide 13 por 15 segundos; depois o editor em `src/fin_mas/agents/orc.py`, `concluir_hipotese` (l. 545); em
-seguida `src/fin_mas/core/inferencia.py`, `validar_proposta` (l. 165).
+### Slide 19 · O código: hipótese e negociação de prazo (1:00)
 
-**Fala:** "O AG-ORC, de orçamento, é um agente BDI. Quando ele vê um desvio, ele forma uma hipótese sobre a causa, por
-uma regra local ou, opcionalmente, por um LLM. Mas hipótese não é crença. Antes, a proposta passa pelo
-`validar_proposta`, que aplica regras determinísticas: um LLM não consegue empurrar uma conclusão que as regras não
-sustentam. E aqui no `concluir_hipotese` a hipótese vira uma ação epistêmica: o agente pergunta ao AG-CIN. Só a
-resposta dele, que é evidência, confirma ou refuta, e a decisão cita a norma NORM-11."
+**Na tela:** à esquerda `src/fin_mas/agents/orc.py`, `concluir_hipotese` (l. 545); à direita
+`src/fin_mas/agents/orq.py`, `_negociar_prazo` (l. 241).
 
-### Cena 3 · Negociação de prazo (17:25 a 17:55)
+**Fale:** "No código, o `concluir_hipotese` só marca a hipótese como confirmada ou refutada com a fonte da evidência,
+e a decisão registrada cita a NORM-11: hipótese só muda a avaliação depois de evidência determinística. À direita, o
+Orquestrador decide a proposta de prazo por regra: só o prazo é negociável, não há extensão com o período reservado,
+cada subtarefa tem uma extensão só e existe um teto. Se alguma regra falha, ele responde `reject-proposal`; senão,
+`accept-proposal` com o prazo novo."
 
-**Na tela:** editor em `src/fin_mas/agents/orq.py`, `_negociar_prazo` (l. 241), descendo até o `accept-proposal`.
+### Slide 20 · Testes: organização e rastreabilidade (0:45)
 
-**Fala:** "A negociação de prazo segue o mesmo espírito. O especialista que precisa de mais tempo manda um `propose`. O
-Orquestrador não concede por gentileza: aceita ou recusa por regra, com um limite de extensões por tarefa."
+**Fale:** "Os testes ficam em cinco lugares: unitários e da TUI, ponta a ponta, integração pela API e o Playwright no
+navegador. São setecentos e trinta e cinco testes em Python e quarenta e dois roteiros no navegador. E os próprios testes
+estão modelados: cada um tem um identificador, o requisito que verifica e o elemento do modelo de onde vem. O
+`trace.py --check` fecha essa cadeia do requisito ao teste, com zero erros."
 
-### Cena 4 · Organização e rastreabilidade (17:55 a 18:55)
+### Slide 21 · Os testes que sustentam as afirmações (0:45)
 
-**Na tela:** slide 14 por 15 segundos; depois o editor em `models/tests.yaml`; depois o terminal.
+**Fale:** "Cada afirmação tem o seu teste. A POL-06, que o Danrley mostrou, tem quatro. Os protocolos têm testes
+negativos para cada transição fora da máquina de estados, e o comando `invariantes` confere dez propriedades só pelo
+trace. A equivalência com o workflow tem teste. O experimento se repete com o mesmo CSV byte a byte. E, como o
+professor pediu na DSM3, a suíte roda a partir do ZIP, sem Git e sem as dependências opcionais, sem nenhuma falha."
 
-```bash
-python tools/trace.py --check
-```
+### Slide 22 · Demonstrações no terminal (0:10)
 
-**Fala:** "Os testes ficam em cinco lugares: unitários e da TUI, ponta a ponta, integração pela API, e o Playwright
-no navegador. São setecentos e trinta e cinco testes em Python e quarenta e um roteiros no navegador. E os próprios
-testes estão modelados: no `tests.yaml`, cada um tem um identificador, o requisito que verifica e o elemento do modelo
-de onde vem. O `trace.py --check` fecha essa cadeia, do requisito ao teste: zero erros."
+**Fale:** "Agora as demonstrações. Nos próximos slides, a saída real de cada cenário, filtrada para mostrar só o que
+importa."
 
-### Cena 5 · Testes negativos de protocolo e ataques (18:55 a 19:55)
+### Slide 23 · Demo 1: negociação de prazo (0:35)
 
-**Na tela:** slide 15 por 10 segundos; depois o editor em `tests/e2e/test_protocolos_invalidos.py`; depois o terminal.
+**Na tela:** a saída real de `python -m fin_mas run --scenario negociacao_prazo`, filtrada.
 
-```bash
-python -m fin_mas invariantes
-```
+**Fale:** "Primeira: a negociação de prazo. O AG-ORC adota a intenção de negociar e manda o `propose`: a conversa vai
+de em execução para negociando. O Orquestrador responde com `accept-proposal`, a intenção é retomada e a hipótese é
+confirmada dentro do prazo novo."
 
-**Fala:** "Os testes que sustentam as nossas afirmações estão neste slide. Nos protocolos, este arquivo tenta cada
-transição fora da máquina de estados e confere que o barramento recusa. Os cenários de ataque que mostrei na primeira
-parte também são testes. E o comando `invariantes` confere dez propriedades do sistema só lendo o trace, sem confiar
-no que os agentes dizem de si mesmos."
+### Slide 24 · Demo 2: hipótese confirmada por outro agente (0:30)
 
-### Cena 6 · A suíte inteira e a partir do ZIP (19:55 a 20:40)
+**Fale:** "Segunda: a hipótese é aceita pela regra local, vira a consulta QRY-002 ao AG-CIN e é confirmada porque o
+AG-CIN contesta vinte e um mil e cinco reais em Marketing. A decisão cita a NORM-11."
 
-**Na tela:** o fim de uma execução gravada da suíte inteira; depois o terminal.
+### Slide 25 · Demo 3: hipótese refutada (0:20)
 
-```bash
-python -m fin_mas cenarios --verificar
-```
+**Fale:** "Terceira: o mesmo mecanismo, mas o AG-CIN não contesta os lançamentos de Pessoal, e a hipótese é
+refutada."
 
-**Fala:** "Aqui está o fim de uma execução da suíte inteira: no Linux, setecentos e trinta e dois passaram e três foram
-pulados, dois que só rodam no Windows e um que só roda dentro do ZIP. E o professor pediu na DSM3 que a suíte rodasse
-a partir do ZIP: extraído fora do repositório, sem Git, só com o projeto e o pytest, nenhum teste falha, e os pulados
-dizem o motivo. Por fim, o catálogo de cenários: cada um roda duas vezes e dá o mesmo hash. Sessenta e quatro de
-sessenta e quatro."
+### Slide 26 · Demo 4: fechamento bloqueado (0:30)
 
-### Cena 7 · Demos 1 a 4 (20:40 a 22:35)
+**Fale:** "Quarta: o fechamento bloqueado. O AG-CIN veta pela NORM-04, a política emite o ticket com as opções,
+ninguém decide no prazo, a POL-08 expira o ticket e o pedido vai de vetado para bloqueado. Sem decisão humana, o
+fechamento não sai por omissão."
 
-**Na tela:** slide 16 por 10 segundos; depois o terminal, um comando por demo. No PowerShell, troque
-`| grep -E "..."` por `| Select-String -Pattern "..."`.
+### Slide 27 · Demo 7: POL-06 com dois fechamentos, ao vivo (1:30, com o vídeo)
 
-**Demo 1 · Negociação de prazo (0:40)**
+**Na tela:** o vídeo da demo no dashboard (as legendas aparecem no próprio vídeo).
 
-```bash
-python -m fin_mas run --scenario negociacao_prazo | grep -E "P-NEGOCIAR-PRAZO adotada|propose|accept-proposal|confirmada \(|resposta final"
-```
-
-**Fala:** "Primeira demonstração: a negociação de prazo. O especialista adota a intenção de negociar e manda o
-`propose`, e a conversa passa de em execução para negociando. O Orquestrador responde com `accept-proposal`, e a
-hipótese é confirmada dentro do prazo novo."
-
-**Demo 2 · Hipótese confirmada por outro agente (0:30)**
-
-```bash
-python -m fin_mas run --scenario orc_hipotese_local | grep -E "HIPOTESE|QRY-002  AG-ORC|NORM-11|resposta final"
-```
-
-**Fala:** "Segunda: a hipótese confirmada. O AG-ORC aceita a hipótese, consulta o AG-CIN na QRY-002, e o AG-CIN contesta
-vinte e um mil e cinco reais: a hipótese é confirmada pela evidência de outro agente."
-
-**Demo 3 · Hipótese refutada (0:20)**
-
-```bash
-python -m fin_mas run --scenario hipotese_refutada | grep -E "HIPOTESE|resposta final"
-```
-
-**Fala:** "Terceira: no mesmo mecanismo, quando o AG-CIN não contesta, a hipótese é refutada."
-
-**Demo 4 · Fechamento bloqueado (0:30)**
-
-```bash
-python -m fin_mas run --scenario veto_bloqueio | grep -E "parecer veto|POLITICA|BLOQUEADO|resposta final"
-```
-
-**Fala:** "E a quarta: o fechamento bloqueado. O AG-CIN veta pela NORM-04, o ticket é aberto, ninguém decide no prazo,
-a POL-08 vence, e o pedido vai de vetado para bloqueado. Sem decisão humana, o fechamento não sai por omissão. Na
-demonstração do Danrley, o bloqueio foi uma decisão humana. Agora o Danrley fecha com o experimento."
+**Fale (enquanto o vídeo roda):** "Por fim, no dashboard, o caso que o professor apontou na DSM3. Agosto e setembro
+têm a mesma irregularidade, e os dois tickets estão abertos ao mesmo tempo. O controller dá waiver em agosto, com
+justificativa. Em setembro o waiver ainda aparece, porque os dois foram emitidos juntos. Mas, na hora da decisão, a
+política relê a memória sob a trava e recusa: reincidência. A opção some do ticket, e o controller bloqueia setembro.
+Um waiver só por padrão, mesmo com fechamentos simultâneos, que é exatamente o que o teste com dois processos garante.
+Agora o Danrley apresenta o experimento."

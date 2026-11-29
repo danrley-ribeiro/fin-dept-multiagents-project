@@ -103,6 +103,13 @@ function aplicar(s: ViewState, r: Registro): void {
     case "rejected":  // mensagem ou transição recusada pelo barramento (DSM3)
       tocar(s, String(r.agente ?? r.sender ?? ""), r, "rejeitada", "alerta");
       break;
+    case "politica":  // a política reavaliou um ticket aberto (POL-06, ticket concorrente): as opções mudam
+      if (r.evento === "reavaliado" && Array.isArray(r.opcoes)) {
+        for (const [sid, p] of Object.entries(s.pendentes)) {
+          if (p.conversation_id === cid) s.pendentes[sid] = { ...p, opcoes: (r.opcoes as string[]).slice() };
+        }
+      }
+      break;
     case "mcp_call":
     case "mcp_denied": {
       tocar(s, r.agente, r);

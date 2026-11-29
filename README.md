@@ -54,7 +54,7 @@ demonstração** (abaixo). Para outro modo, passe o nome dele: `.\iniciar.ps1 te
 | `ao-vivo` (padrão) | servidor Python (`serve --demo`) + dashboard com login: agentes executando agora; pausar, desligar agentes, pedir, decidir vetos, logs, LLM, trocar porte, enviar planilha, conforme os papéis da conta |
 | `replay` | dashboard sem servidor Python, reproduzindo os traces exportados (offline, sem login), em `http://127.0.0.1:4173` |
 | `dev` | servidor Python (8765) + Vite com recarga automática (`http://127.0.0.1:5173`), para desenvolver o dashboard |
-| `testes` | pytest (688: unit, e2e, integração e TUI), `tools/trace.py --check`, vitest (12) e os 41 roteiros de uso real no Chrome |
+| `testes` | pytest (688: unit, e2e, integração e TUI), `tools/trace.py --check`, vitest (12) e os 42 roteiros de uso real no Chrome |
 | `docs` | gera a documentação Sphinx em `docs/_build/html` |
 | `cli` | roda um cenário no terminal: `--cenario veto_correcao --porte micro` |
 | `instalar` | só prepara o ambiente |

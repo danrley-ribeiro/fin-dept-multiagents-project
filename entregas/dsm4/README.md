@@ -21,6 +21,7 @@ estão no relatório e em
 
 **Vídeo da apresentação (18 min 16 s):** <https://drive.google.com/file/d/11dJeiK4nUjgnmlzG3Q16YGY1bQ0yETBl/view?usp=sharing>
 (cinco partes: Jiliard, Danrley, Jiliard, Danrley, Jiliard; roteiro em [`apresentacao/roteiro.md`](apresentacao/roteiro.md)).
+Cópia no repositório, fora do ZIP: `videos/DSM4 - apresentacao final.mp4` e as cinco partes editadas (`videos/final - parteN.mp4`).
 
 **Revisão final (25 e 26/11), em resposta ao feedback da DSM3:**
 

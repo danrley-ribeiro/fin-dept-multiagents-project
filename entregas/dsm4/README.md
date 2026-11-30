@@ -19,8 +19,8 @@ feitas depois de ver resultados, e nenhuma rodada posterior à primeira é confi
 estão no relatório e em
 [`docs/dsm4/resultados.md`](../../docs/dsm4/resultados.md).
 
-**Vídeo da apresentação:** _link a preencher depois da gravação_ (roteiro em
-[`apresentacao/roteiro.md`](apresentacao/roteiro.md)).
+**Vídeo da apresentação (18 min 16 s):** <https://drive.google.com/file/d/11dJeiK4nUjgnmlzG3Q16YGY1bQ0yETBl/view?usp=sharing>
+(cinco partes: Jiliard, Danrley, Jiliard, Danrley, Jiliard; roteiro em [`apresentacao/roteiro.md`](apresentacao/roteiro.md)).
 
 **Revisão final (25 e 26/11), em resposta ao feedback da DSM3:**
 

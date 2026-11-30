@@ -48,6 +48,10 @@ convertidos por `deck/videos_demos.sh`. A versão longa da demonstração, com p
   conteúdo. Ensaiar com cronômetro.
 - Exportar em MP4 (H.264) e publicar como link não listado; o link vai no `README.md` da entrega.
 
+**Vídeo final (30/11/2026):** 18 min 16 s, as cinco partes gravadas e juntadas na ordem acima, com os silêncios do
+começo, do meio e do fim encurtados, três tropeços de fala cortados e, na demo 7, o último quadro congelado no lugar
+da tela preta do fim do vídeo. Link no [`README.md`](../README.md) da entrega.
+
 ## O que o vídeo cobre
 
 | Pedido | Onde |

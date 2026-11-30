@@ -13,7 +13,7 @@ relatório técnico;
 diagramas;
 testes e cenários experimentais;
 dados/resultados;
-material de apresentação;
+vídeo explicativo de apresentação focando na apresentação do código-fonte e demonstração do protótipo (arquivo separado para o vídeo, ou seja, não deve estar compactado com o restante da entrega);
 USO_DE_IA.md
 .
 Experimentação
@@ -25,4 +25,4 @@ Arquitetura e SMA	20%
 Experimentação e análise	20%
 Testes e reprodutibilidade	15%
 Documentação	10%
-Demonstração e autoria	10%
+Demonstração, vídeo e autoria	10%

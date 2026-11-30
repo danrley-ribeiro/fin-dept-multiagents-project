@@ -4,6 +4,15 @@
 **Autores:** Danrley Moreira Ribeiro (23102664) e Jiliard Mai Peifer (23103129).
 **Prazo:** 02/12/2026 às 18h30. Enunciado: [`enunciados/`](../../enunciados/).
 
+**A entrega são dois arquivos**, como pede o enunciado:
+
+| Arquivo | O que é |
+|---|---|
+| `DSM4-entrega.zip` | o pacote: código-fonte e configurações, este README (reproduzível), relatório técnico, diagramas, testes e cenários experimentais, dados e resultados, slides e `USO_DE_IA.md` |
+| `DSM4-video-apresentacao.mp4` | o vídeo de apresentação (18 min 16 s), **fora do ZIP**: código-fonte, testes e demonstração do protótipo, pelos dois autores |
+
+O mesmo vídeo está no Drive: <https://drive.google.com/file/d/11dJeiK4nUjgnmlzG3Q16YGY1bQ0yETBl/view?usp=sharing>.
+
 Pacote final do sistema: um Orquestrador e cinco agentes especialistas (Custos, Orçamento, Resultados,
 Controles Internos e Relatórios) que fecham o mês e avaliam o orçamento de empresas de seis portes e quatro
 segmentos, comunicando-se por protocolos em máquina de estados num barramento que valida identidade, papel,
@@ -55,7 +64,7 @@ Cópia no repositório, fora do ZIP: `videos/DSM4 - apresentacao final.mp4` e as
 | `USO_DE_IA.md` | uso de IA no desenvolvimento desta etapa |
 | `documentacao/relatorio.pdf` | **relatório técnico** (fontes: `relatorio.tex`, `referencias.bib`, `numeros.tex` e `rastreabilidade.tex` gerados, `figuras/`) |
 | `diagramas/`, `modelos-editaveis/` | diagramas em PNG e as fontes Mermaid (`.mmd`): arquitetura final, desenho do experimento, ciclo BDI dos especialistas, correção da mensagem perdida, as seis FSMs, Approval Gate, waiver concorrente, decisão atestada, login, hipóteses, validação do barramento |
-| `apresentacao/` | `DSM4-apresentacao.pptx` (26 slides) e `slides.md` (versão em texto), gerados por `deck/gerar.mjs`; `roteiro.md` (índice do vídeo) e um roteiro por parte, com a fala exata e o que mostrar na tela (`roteiro-parte1-jiliard.md` a `roteiro-parte4-danrley.md`) |
+| `apresentacao/` | slides do vídeo: `DSM4-apresentacao.pptx` (40 slides, com os vídeos das demos 6 e 7 em `midia/`), cópia em `DSM4-apresentacao.pdf` e versão em texto `slides.md`, todos gerados por `deck/gerar.mjs` (os roteiros de gravação ficam só no repositório) |
 | `codigo/` | código-fonte e configurações (`src/`, `models/`, `web/`, `tools/`, `docker/`, `Dockerfile`, `compose.yaml`, `pyproject.toml`, `requirements*`, `.env.example`, `Makefile`, `iniciar.*`), testes (`tests/`, `web/e2e/`), documentação (`docs/`, incluindo os dados e resultados do experimento em `docs/dsm4/resultados/`), `README.md` e `CHANGELOG.md` da raiz |
 
 ## Como executar do zero
@@ -110,7 +119,7 @@ Atalho para tudo: `./iniciar.sh` (Linux/macOS) ou `.\iniciar.ps1` (Windows), com
 | Experimentação e análise (20%) | [pré-registro](../../docs/dsm4/experimento.md) versionado antes do código; [resultados](../../docs/dsm4/resultados.md) por pergunta, com as três rodadas, o que não se confirmou, o que não foi testado, desvios e ameaças; [tabelas e testes gerados](../../docs/dsm4/tabelas.md); dado bruto `docs/dsm4/resultados/execucoes.csv` (terceira rodada, versão 1.0.0); na versão 1.1.0 entregue, `experimento --replicas 30` reproduz byte a byte o `docs/dsm4/resultados/revisao-final/execucoes.csv` (SHA-256 `b324fc61…` no `manifesto.json` dessa pasta), com as mesmas métricas: só a coluna de hash muda, porque a versão entra no trace; relatório §10 |
 | Testes e reprodutibilidade (15%) | `codigo/tests/` (unit, e2e, integração, TUI), `codigo/web/e2e/` (Playwright), vitest; `tools/trace.py --check`; mesmo hash por seed; [reprodução do zero](../../docs/dsm4/reproducao.md); números do relatório gerados por `tools/relatorio_numeros.py` |
 | Documentação (10%) | relatório técnico (`documentacao/relatorio.pdf`); documentação navegável (`docs/`, Sphinx, <https://fin-dept-multiagents-project.readthedocs.io>); [limitações](../../docs/dsm4/limitacoes.md); diagramas editáveis; este README |
-| Demonstração e autoria (10%) | vídeo (link acima) com os dois autores; [roteiro do vídeo](apresentacao/roteiro.md); [roteiro de demonstração](../../docs/dsm4/demonstracao.md), `apresentacao/`; [`USO_DE_IA.md`](USO_DE_IA.md); [checkpoints CP1–CP13](../../docs/checkpoints.md) |
+| Demonstração, vídeo e autoria (10%) | `DSM4-video-apresentacao.mp4` (arquivo separado; também no Drive) com os dois autores; [roteiro do vídeo](apresentacao/roteiro.md); [roteiro de demonstração](../../docs/dsm4/demonstracao.md), `apresentacao/`; [`USO_DE_IA.md`](USO_DE_IA.md); [checkpoints CP1–CP13](../../docs/checkpoints.md) |
 
 ## O que mudou desde a DSM3 (v0.5.0)
 

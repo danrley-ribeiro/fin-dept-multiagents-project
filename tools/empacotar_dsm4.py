@@ -5,13 +5,16 @@ Estrutura do zip:
       README.md, USO_DE_IA.md        da pasta entregas/dsm4/
       documentacao/                  relatório técnico (PDF e fontes LaTeX, números gerados, figuras)
       diagramas/, modelos-editaveis/ PNG e fontes Mermaid
-      apresentacao/                  DSM4-apresentacao.pptx, slides.md, roteiro*.md e o gerador (deck/)
+      apresentacao/                  DSM4-apresentacao.pptx e .pdf, slides.md, vídeos das demos (midia/) e o gerador (deck/)
       codigo/                        código-fonte, configurações, testes, modelos, documentação e resultados
 
 Só entram arquivos versionados ou não ignorados pelo git (sem .venv, node_modules, dist, build, saidas), e
 nunca a apostila da disciplina nem zips de entregas anteriores. A exceção é a build do dashboard (`web/dist/`):
 entra pronta em `codigo/web/dist/`, para `serve --demo` abrir o dashboard sem bun nem Node na máquina de quem
 avalia. Ela precisa ser mais nova que todas as fontes da interface; se não for, o pacote não é gerado.
+O vídeo da apresentação vai como arquivo separado, fora do ZIP (o enunciado pede assim): o empacotador copia
+`videos/DSM4 - apresentacao final.mp4` para `entregas/dsm4/DSM4-video-apresentacao.mp4`. Os roteiros de gravação
+(`apresentacao/roteiro*.md`) ficam só no repositório; os links para eles apontam para o GitHub.
 Uso: python tools/empacotar_dsm4.py [--destino ARQUIVO.zip] [--listar]
 """
 from __future__ import annotations
@@ -20,6 +23,7 @@ import argparse
 import os
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -28,6 +32,19 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 ENTREGA = RAIZ / "entregas" / "dsm4"
 DESTINO = ENTREGA / "DSM4-entrega.zip"
+VIDEO = RAIZ / "videos" / "DSM4 - apresentacao final.mp4"
+VIDEO_ENTREGA = ENTREGA / "DSM4-video-apresentacao.mp4"
+GITHUB = "https://github.com/danrley-ribeiro/fin-dept-multiagents-project/blob/main/"
+
+
+def fora_do_pacote(rel: str) -> bool:
+    """Arquivos de entregas/dsm4 que ficam só no repositório: roteiros de gravação e o vídeo (vai à parte)."""
+    if not rel.startswith("entregas/dsm4/"):
+        return False
+    resto = rel.removeprefix("entregas/dsm4/")
+    roteiro = resto.startswith("apresentacao/roteiro") and resto.endswith(".md")
+    video = "/" not in resto and resto.endswith(".mp4")
+    return roteiro or video
 PREFIXO = "DSM4-entrega"
 
 # Itens da raiz do repositório copiados para codigo/
@@ -58,7 +75,8 @@ def entradas() -> list[tuple[str, str]]:
         if rel.endswith(".zip") or any(n in "/" + rel for n in NUNCA):
             continue
         if rel.startswith("entregas/dsm4/"):
-            out.append((rel, rel.removeprefix("entregas/dsm4/")))
+            if not fora_do_pacote(rel):
+                out.append((rel, rel.removeprefix("entregas/dsm4/")))
         elif any(rel.startswith(p) if p.endswith("/") else rel == p for p in CODIGO) and rel not in EXCLUIR:
             out.append((rel, "codigo/" + rel))
     return out
@@ -90,6 +108,8 @@ def links_do_pacote(origem: str, alvo: str, conteudo: str) -> str:
         rel = posixpath.normpath(posixpath.join(posixpath.dirname(origem), caminho))
         if rel == "enunciados":
             rel = "enunciados/DSM4.txt"
+        if fora_do_pacote(rel):
+            return "](" + GITHUB + rel + ancora + ")"
         if rel.startswith("entregas/dsm4/"):
             destino = rel.removeprefix("entregas/dsm4/")
         elif rel.startswith("entregas/"):
@@ -114,7 +134,8 @@ def main() -> int:
         return 1
     lista += construido
     obrigatorios = ("README.md", "USO_DE_IA.md", "documentacao/relatorio.pdf", "documentacao/relatorio.tex",
-                    "apresentacao/slides.md", "apresentacao/roteiro.md", "codigo/docs/dsm4/resultados/execucoes.csv",
+                    "apresentacao/slides.md", "apresentacao/DSM4-apresentacao.pdf",
+                    "codigo/docs/dsm4/resultados/execucoes.csv",
                     "codigo/Dockerfile", "codigo/compose.yaml", "codigo/pyproject.toml",
                     "apresentacao/DSM4-apresentacao.pptx", "codigo/docs/dsm4/resultados/carga.csv",
                     "codigo/docs/dsm4/resultados/bloco_e/execucoes.csv", "codigo/docs/dsm4/resultados/bloco_e/resumo.md",
@@ -141,6 +162,12 @@ def main() -> int:
     nome = "(lista)" if args.listar else args.destino
     print(f"{nome}: {len(lista)} arquivos ({len(lista) - codigo} da entrega, {codigo} em codigo/){tamanho}",
           file=sys.stderr if args.listar else sys.stdout)
+    if not args.listar:  # o vídeo vai como arquivo separado, ao lado do ZIP (o enunciado pede fora do pacote)
+        if VIDEO.is_file():
+            shutil.copyfile(VIDEO, VIDEO_ENTREGA)
+            print(f"{VIDEO_ENTREGA}: vídeo da apresentação, {VIDEO_ENTREGA.stat().st_size / 2**20:.0f} MiB (fora do ZIP)")
+        else:
+            print(f"aviso: {VIDEO} não encontrado; o vídeo da apresentação vai à parte", file=sys.stderr)
     return 0
 
 

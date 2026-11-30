@@ -12,7 +12,7 @@ versão curta; o conteúdo completo de cada um está aqui e nas notas do apresen
 
 DSM4 — Sistema Multiagente de Controladoria. Entrega final: o código, os testes, as demonstrações e o experimento. Danrley Moreira Ribeiro · Jiliard Mai Peifer — INE5628 Sistemas Multiagentes · UFSC · dezembro de 2026.
 
-Cinco partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); 3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base e experimento (Danrley); 5. Encerramento (Jiliard).
+Cinco partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); 3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base, experimento e fechamento (Danrley); 5. Encerramento (Jiliard).
 
 ::: notes
 Jiliard. Apresenta os dois autores e as partes do vídeo: o código e os testes primeiro, com as demonstrações, depois o experimento e o encerramento.
@@ -307,12 +307,12 @@ Vídeo `midia/demo7.mp4`: dois tickets abertos (agosto e setembro); o waiver de 
 Jiliard. O caso que o professor apontou na DSM3, no dashboard. Agosto e setembro têm a mesma irregularidade e os dois tickets estão abertos ao mesmo tempo. O controller dá waiver em agosto. Em setembro o waiver ainda aparece, mas na decisão a política relê a memória sob a trava e recusa: reincidência. A opção some do ticket e o controller bloqueia setembro. É o que o TEST-459 garante com dois processos.
 :::
 
-# Parte 4 — Linha de base e experimento
+# Parte 4 — Linha de base, experimento e fechamento
 
 Danrley. Workflow equivalente e seu teste; experimento, bloco E, revisão final, limitações e lições.
 
 ::: notes
-Danrley. Abertura da Parte 4: Linha de base e experimento. a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão e limitações.
+Danrley. Abertura da Parte 4: Linha de base, experimento e fechamento. a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão, limitações e lições.
 :::
 
 # A linha de base justa: o workflow equivalente

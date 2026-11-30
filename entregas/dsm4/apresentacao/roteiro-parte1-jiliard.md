@@ -18,8 +18,8 @@ soar natural, sem mudar o conteúdo).
 **Fale:** "Olá, eu sou o Jiliard Mai Peifer e, com o Danrley Moreira Ribeiro, apresento a entrega final do nosso
 sistema multiagente de controladoria, da disciplina de Sistemas Multiagentes da UFSC. O vídeo tem cinco partes. Eu
 começo pela arquitetura e pela comunicação entre os agentes. O Danrley mostra o Approval Gate, a memória e o controle
-de acesso. Eu volto com os agentes, os testes e as demonstrações. O Danrley apresenta o experimento, e eu fecho com o
-que os números respondem."
+de acesso. Eu volto com os agentes, os testes e as demonstrações. O Danrley apresenta a linha de base e o experimento,
+e eu encerro com o que os números respondem."
 
 ### Slide 2 · Abertura da Parte 1 (0:05)
 

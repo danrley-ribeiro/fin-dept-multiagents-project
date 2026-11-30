@@ -21,7 +21,7 @@ const PARTES = {
   1: { cor: C.teal, nome: "Arquitetura e comunicação segura", quem: "Jiliard" },
   2: { cor: C.ambar, nome: "Approval Gate, memória e acesso", quem: "Danrley" },
   3: { cor: C.indigo, nome: "Agentes, testes e demonstrações", quem: "Jiliard" },
-  4: { cor: C.coral, nome: "Linha de base e experimento", quem: "Danrley" },
+  4: { cor: C.coral, nome: "Linha de base, experimento e fechamento", quem: "Danrley" },
   5: { cor: C.verde, nome: "Encerramento: o que os números respondem", quem: "Jiliard" },
 };
 const FONTE = "Calibri";
@@ -52,7 +52,7 @@ function novo({ titulo, parte, escuro = false, notas, mdTexto }) {
   }
   if (titulo && !escuro) texto(s, titulo, { x: M, y: 0.8, w: W - 2 * M, h: 0.8, fontSize: 30, bold: true, color: C.navy });
   if (!escuro) {
-    texto(s, String(numero), { x: W - M - 0.6, y: H - 0.45, w: 0.6, h: 0.3, fontSize: 10, color: C.cinza, align: "right" });
+    // sem número no rodapé: as partes do Danrley foram gravadas com a versão anterior do deck (outra numeração)
     texto(s, "DSM4 · Sistema Multiagente de Controladoria", { x: M, y: H - 0.45, w: 6, h: 0.3, fontSize: 10, color: C.cinza });
   }
   if (notas) s.addNotes(notas);
@@ -142,7 +142,7 @@ function divisor(parte, temas, mdTexto) {
     mdTexto: "DSM4 — Sistema Multiagente de Controladoria. Entrega final: o código, os testes, as demonstrações e o " +
       "experimento. Danrley Moreira Ribeiro · Jiliard Mai Peifer — INE5628 Sistemas Multiagentes · UFSC · dezembro de 2026.\n\n" +
       "Cinco partes: 1. Arquitetura e comunicação segura (Jiliard); 2. Approval Gate, memória e acesso (Danrley); " +
-      "3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base e experimento (Danrley); 5. Encerramento (Jiliard).",
+      "3. Agentes, testes e demonstrações (Jiliard); 4. Linha de base, experimento e fechamento (Danrley); 5. Encerramento (Jiliard).",
     notas: "Jiliard. Apresenta os dois autores e as partes do vídeo: o código e os testes primeiro, com as " +
       "demonstrações, depois o experimento e o encerramento." });
   texto(s, "INE5628 · SISTEMAS MULTIAGENTES · UFSC", { x: M, y: 0.7, w: 9, h: 0.4, fontSize: 14, bold: true,
@@ -625,7 +625,7 @@ divisor(3, "hipótese não é crença · negociação de prazo · como os testes
 
 // ================================================================================================
 // Parte 4 — Danrley
-divisor(4, "a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão e limitações",
+divisor(4, "a linha de base justa · o desenho do experimento · os resultados · o bloco E · revisão, limitações e lições",
   "Danrley. Workflow equivalente e seu teste; experimento, bloco E, revisão final, limitações e lições.");
 
 {

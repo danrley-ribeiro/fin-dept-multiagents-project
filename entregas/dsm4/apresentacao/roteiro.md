@@ -14,7 +14,7 @@ vídeos embutidos. Não é preciso sair do PowerPoint durante a gravação.
 | 1. Arquitetura e comunicação segura | Jiliard | 0:00 a 7:00 | 1 a 9 | [roteiro-parte1-jiliard.md](roteiro-parte1-jiliard.md) | a gravar |
 | 2. Approval Gate, memória e acesso | Danrley | 7:00 a 10:32 | 10 a 16 | [roteiro-parte2-danrley.md](roteiro-parte2-danrley.md) | gravada |
 | 3. Agentes, testes e demonstrações | Jiliard | 10:32 a 19:00 | 17 a 27 | [roteiro-parte3-jiliard.md](roteiro-parte3-jiliard.md) | a gravar |
-| 4. Linha de base e experimento | Danrley | 19:00 a 22:05 | 28 a 36 | [roteiro-parte4-danrley.md](roteiro-parte4-danrley.md) | gravada e editada |
+| 4. Linha de base, experimento e fechamento | Danrley | 19:00 a 22:05 | 28 a 36 | [roteiro-parte4-danrley.md](roteiro-parte4-danrley.md) | gravada e editada |
 | 5. Encerramento | Jiliard | 22:05 a 24:35 | 37 a 40 | [roteiro-parte5-jiliard.md](roteiro-parte5-jiliard.md) | a gravar |
 
 Arquitetura e segurança: Jiliard cobre a arquitetura de comunicação e a segurança do barramento (Parte 1); Danrley
@@ -22,6 +22,13 @@ cobre o Approval Gate, a memória e o controle de acesso (Parte 2). A demo 7 (PO
 fechamento (bloco E confirmado, a resposta à pergunta e as lições) ficaram com o Jiliard, nas Partes 3 e 5.
 
 Os vídeos gravados ficam em `videos/` na raiz do repositório e **não vão para o Git**.
+
+**Emenda com as partes do Danrley:** ele gravou com a versão anterior dos slides (27 slides, mesmo visual e mesmas
+etiquetas "PARTE 2 · DANRLEY" e "PARTE 4 · DANRLEY"). Por isso o deck atual não traz número no rodapé (a numeração das
+duas versões não bate) e a Parte 4 mantém o nome do divisor que aparece no vídeo dele ("Linha de base, experimento e
+fechamento"). Os números de slide citados nos roteiros servem só para localizar o slide no arquivo. As frases de
+passagem estão nos roteiros: o fim da Parte 1 chama o Danrley; o da Parte 3 chama o experimento; a Parte 5 começa
+depois das limitações, que é onde a Parte 4 editada termina; e no slide 27 o Jiliard diz que a demo 6 foi do Danrley.
 
 **Slides:** [`DSM4-apresentacao.pptx`](DSM4-apresentacao.pptx), 40 slides, com o conteúdo completo de cada um nas
 notas do apresentador. A versão em texto é o [`slides.md`](slides.md) e há uma cópia em PDF

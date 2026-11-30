@@ -80,7 +80,8 @@ fechamento não sai por omissão."
 
 **Na tela:** o vídeo da demo no dashboard (as legendas aparecem no próprio vídeo).
 
-**Fale (enquanto o vídeo roda):** "Por fim, no dashboard, o caso que o professor apontou na DSM3. Agosto e setembro
+**Fale (enquanto o vídeo roda):** "O Danrley mostrou a demo 6 no dashboard; esta é a demo 7, o caso que o professor
+apontou na DSM3. Agosto e setembro
 têm a mesma irregularidade, e os dois tickets estão abertos ao mesmo tempo. O controller dá waiver em agosto, com
 justificativa. Em setembro o waiver ainda aparece, porque os dois foram emitidos juntos. Mas, na hora da decisão, a
 política relê a memória sob a trava e recusa: reincidência. A opção some do ticket, e o controller bloqueia setembro.
